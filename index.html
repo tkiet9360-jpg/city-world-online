@@ -1,1 +1,89 @@
-
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102c3b"><title>CITY WORLD ONLINE</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9ac9d0;font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.top{position:fixed;top:env(safe-area-inset-top,10px);left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}.brand,.stats,.panel,.tools button,.toast{background:linear-gradient(145deg,rgba(13,43,56,.92),rgba(18,65,76,.88));border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 28px #173d4b45;backdrop-filter:blur(12px)}.brand{padding:10px 13px;border-radius:17px;font-weight:900;letter-spacing:.7px;font-size:13px}.brand small{display:block;font-size:9px;color:#9fe7d5;letter-spacing:2px;margin-top:3px}.stats{display:flex;gap:10px;padding:9px 12px;border-radius:16px;font-size:11px;font-weight:800}.stats span{color:#ffdf83}.panel{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:12px;border-radius:20px;width:min(330px,calc(100vw - 24px));color:#fff}.panel-head{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;margin-bottom:9px}.panel-head small{font-size:10px;color:#9bd8d0;font-weight:600}.builds{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.build{border:1px solid #ffffff26;background:#ffffff10;color:#fff;border-radius:13px;padding:8px 3px 7px;font-size:10px;font-weight:800;min-width:0}.build b{display:block;font-size:23px;margin-bottom:3px}.build.active{background:linear-gradient(145deg,#e4b85b,#b97932);color:#263e42;border-color:#ffe9a5}.tools{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}.tools button{color:#fff;border-radius:14px;width:46px;height:46px;font-size:19px}.tools button:active,.build:active{transform:scale(.96)}.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));background:#153b49c9;border:1px solid #ffffff38;padding:8px 13px;border-radius:30px;font-size:11px;white-space:nowrap;pointer-events:none}.toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:14px;font-size:12px;opacity:0;transition:.25s;pointer-events:none}.toast.show{opacity:1}.modal{position:fixed;inset:0;background:#071b27a8;display:none;align-items:center;justify-content:center;padding:24px}.modal.show{display:flex}.dialog{background:#123c49;border:1px solid #ffffff35;border-radius:22px;padding:20px;max-width:330px;width:100%;box-shadow:0 20px 60px #0006}.dialog h2{margin:0 0 8px;font-size:19px}.dialog p{font-size:13px;line-height:1.55;color:#c3e3df}.dialog button{background:#f3c76e;border:0;border-radius:12px;padding:11px 18px;font-weight:900;color:#233b40}
+@media(max-width:600px){.stats{gap:7px;padding:8px;font-size:10px}.brand{font-size:11px;padding:9px}.panel{width:calc(100vw - 24px);bottom:calc(10px + env(safe-area-inset-bottom));padding:10px}.hint{bottom:calc(151px + env(safe-area-inset-bottom))}.build b{font-size:21px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div class="top"><div class="brand">🏙 CITY WORLD ONLINE<small>BUILD • EXPLORE • CONNECT</small></div><div class="stats"><div>🪙 <span id="coins">12,500</span></div><div>👥 <span id="people">1,240</span></div><div>⭐ LV <span id="level">3</span></div></div></div>
+<div class="panel"><div class="panel-head"><div>🏗 XÂY DỰNG THÀNH PHỐ</div><small id="mode">Chọn công trình</small></div><div class="builds">
+<button class="build active" data-kind="home"><b>🏡</b>Nhà phố<br>🪙 400</button><button class="build" data-kind="tower"><b>🏢</b>Chung cư<br>🪙 1.200</button><button class="build" data-kind="shop"><b>🏬</b>Trung tâm<br>🪙 900</button><button class="build" data-kind="park"><b>🌳</b>Công viên<br>🪙 250</button>
+</div></div>
+<div class="tools"><button id="rotate" title="Xoay">⟳</button><button id="day" title="Ngày đêm">☀️</button><button id="weather" title="Thời tiết">🌦</button><button id="zoom" title="Phóng to">＋</button><button id="help" title="Hướng dẫn">?</button></div>
+<div class="hint">Chạm ô đất trống để xây công trình</div><div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="dialog"><h2>Chào mừng đến CITY WORLD!</h2><p>Xây dựng thành phố mơ ước của bạn. Chọn một công trình ở thanh dưới, sau đó chạm vào ô đất trống. Kéo màn hình để xoay góc nhìn, vuốt hai ngón để phóng to/thu nhỏ.</p><button id="close">Bắt đầu xây dựng</button></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bcbd1);scene.fog=new THREE.Fog(0x9bcbd1,42,95);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,250);camera.position.set(24,27,30);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=1.38;controls.minDistance=17;controls.maxDistance=58;controls.maxAzimuthAngle=Infinity;controls.minAzimuthAngle=-Infinity;
+scene.add(new THREE.HemisphereLight(0xe4faff,0x59766d,2.0));const sun=new THREE.DirectionalLight(0xfff0d3,3.2);sun.position.set(-18,32,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x83b98b),grass2=mat(0x91c38c),road=mat(0x4d6268),side=mat(0xd9d5bd),white=mat(0xf5edcf),water=mat(0x4baab7,.24,.15);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.22;ground.receiveShadow=true;scene.add(ground);
+const world=new THREE.Group();scene.add(world);
+function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cyl(parent,r1,r2,h,material,x,y,z,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),material);o.position.set(x,y+h/2,z);o.castShadow=true;parent.add(o);return o}
+function roadStrip(x,z,w,d){box(world,w,.16,d,side,x,-.1,z);box(world,w-.42,.17,d-.42,road,x,-.085,z)}
+roadStrip(0,0,36,7);roadStrip(0,0,7,36);roadStrip(-14,-14,8,8);roadStrip(14,14,8,8);
+for(let i=-16;i<=16;i+=2){if(Math.abs(i)>4){box(world,.13,.018,.72,white,i,.012,0);box(world,.72,.018,.13,white,0,.013,i)}}
+for(let x=-16;x<=16;x+=2){box(world,.12,.018,.48,white,x,.015,0);box(world,.48,.018,.12,white,0,.015,x)}
+// canal and landscaped waterfront
+const canal=new THREE.Mesh(new THREE.BoxGeometry(10,.3,42),water);canal.position.set(25,-.18,0);canal.receiveShadow=true;world.add(canal);
+for(let z=-18;z<=18;z+=6){box(world,10,.2,.35,mat(0xe8dfbd),25,-.05,z)}
+// bridge crossing water
+box(world,13,.38,5,mat(0xd5c7a5),18,.1,0);for(let x=13;x<=23;x+=2){cyl(world,.09,.09,1,mat(0xf4e6c4),x,.38,-2.1,8);cyl(world,.09,.09,1,mat(0xf4e6c4),x,.38,2.1,8)}
+// plaza
+const plaza=mat(0xe9d9b4);box(world,9,.22,9,plaza,-11,-.08,-11);cyl(world,2.1,2.1,.24,mat(0x77c6c5),-11,.16,-11,32);cyl(world,1.45,1.45,.25,mat(0xf2d38b),-11,.4,-11,32);cyl(world,.55,.55,1.3,mat(0x8bd7d2),-11,.62,-11,24);
+for(let a=0;a<Math.PI*2;a+=Math.PI/4){const x=-11+3.8*Math.cos(a),z=-11+3.8*Math.sin(a);cyl(world,.32,.42,.5,mat(0xc78c57),x,.15,z,8);cyl(world,.23,.23,1.1,mat(0x3f815f),x,.6,z,8);cyl(world,.62,.42,.85,mat(0x398b62),x,1.45,z,8)}
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cyl(g,.12*s,.18*s,.9*s,mat(0x805c3c),0,0,0,8);const leaves=mat(0x287a58);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.62*s-i*.1,1),leaves);c.position.set((i%2-.5)*.18*s,.95*s+i*.42*s,0);c.castShadow=true;g.add(c)}}
+for(let i=-18;i<=18;i+=4){tree(i,-20,.9);tree(i,20,.9);if(Math.abs(i)>6){tree(-20,i,.85);tree(20,i,.85)}}
+function lamp(x,z){cyl(world,.07,.09,2.2,mat(0x53656a),x,.0,z,8);const l=new THREE.PointLight(0xffd88a,0,.0);l.position.set(x,2.2,z);scene.add(l);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe2a2}));bulb.position.copy(l.position);world.add(bulb);return l}
+const lamps=[];for(let i=-16;i<=16;i+=8){lamps.push(lamp(i,4.5),lamp(4.5,i))}
+const windowMat=mat(0x9bd4d6,.3,.25),frame=mat(0xf4e4c4),roof=mat(0x445f68);
+function building(kind,x,z){
+ const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ const base=mat(kind==='tower'?0xe5d9c2:kind==='shop'?0xf0d8b2:0xf2e2c6);
+ const trim=mat(kind==='tower'?0x547b80:kind==='shop'?0xd18c50:0x9a7054);
+ if(kind==='park'){box(g,3.6,.18,3.6,mat(0x6ca76c),0,0,0);for(let i=0;i<5;i++)tree((Math.random()-.5)*2.8,(Math.random()-.5)*2.8,.65);return g}
+ const floors=kind==='tower'?7:kind==='shop'?3:2;const h=floors*(kind==='tower'?1.15:1.05);const width=kind==='tower'?3.1:kind==='shop'?3.7:2.9;const depth=kind==='tower'?3.1:kind==='shop'?3.3:2.7;
+ box(g,width,.28,depth,trim,0,0,0);box(g,width,h,depth,base,0,.28,0);
+ for(let f=0;f<floors;f++){const yy=.48+f*(h/floors);box(g,width+.08,.1,depth+.08,trim,0,yy,0);
+ for(let s of [-1,1])for(let k=-1;k<=1;k++){const wx=k*(width*.29);const wy=yy+.38;const win=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.055),windowMat);win.position.set(wx,wy, s*(depth/2+.035));g.add(win);box(g,.53,.06,.09,frame,wx,wy-.29,s*(depth/2+.04))}
+ }
+ // detailed shopfront / entrance
+ box(g,.85,.95,.12,mat(0x416d70),0,.48,depth/2+.08);box(g,width+.2,.2,.25,kind==='shop'?mat(0xd99a4e):trim,0,h+.35,0);
+ if(kind==='home'){const r=new THREE.Mesh(new THREE.ConeGeometry(width*.78,.9,4),mat(0xb7654e));r.rotation.y=Math.PI/4;r.position.set(0,h+.75,0);r.castShadow=true;g.add(r)}
+ if(kind==='shop'){box(g,width+.15,.34,.18,mat(0x3f9b92),0,1.35,depth/2+.13);for(let k=-1;k<=1;k++)box(g,.08,.25,.06,frame,k*.8,1.35,depth/2+.24)}
+ if(kind==='tower'){box(g,.6,.55,.6,mat(0xd7b06c),0,h+.5,0)}
+ return g
+}
+const occupied=new Set();const buildings=[];
+function key(x,z){return x+','+z}
+function place(kind,x,z){const cost={home:400,tower:1200,shop:900,park:250}[kind];let coins=Number(document.querySelector('#coins').dataset.value||12500);if(coins<cost){toast('Không đủ xu để xây công trình!');return}if(occupied.has(key(x,z))){toast('Ô đất này đã có công trình.');return}
+ // prevent road/plaza/water zones
+ if(Math.abs(x)<4.2||Math.abs(z)<4.2||x>20||Math.abs(x)>18||Math.abs(z)>18|| (x<-6&&z<-6&&x>-16&&z>-16)){toast('Hãy chọn ô đất trống bên đường nhé!');return}
+ buildings.push(building(kind,x,z));occupied.add(key(x,z));coins-=cost;document.querySelector('#coins').dataset.value=coins;document.querySelector('#coins').textContent=coins.toLocaleString('en-US');let p=Number(document.querySelector('#people').dataset.value||1240);if(kind!=='park')p+=kind==='tower'?85:kind==='shop'?24:12;document.querySelector('#people').dataset.value=p;document.querySelector('#people').textContent=p.toLocaleString('en-US');toast('Đã xây '+({home:'nhà phố',tower:'chung cư',shop:'trung tâm thương mại',park:'công viên'}[kind])+' thành công!')}
+let selected='home';document.querySelectorAll('.build').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.build').forEach(v=>v.classList.remove('active'));b.classList.add('active');selected=b.dataset.kind;document.querySelector('#mode').textContent=b.textContent.trim().split('\n')[0]}));
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-downX)>8||Math.abs(e.clientY-downY)>8)return;pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(ground);if(hit.length){const p=hit[0].point;const x=Math.round(p.x/4)*4,z=Math.round(p.z/4)*4;place(selected,x,z)}});let downX=0,downY=0;renderer.domElement.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY});
+let night=false,rain=false;const rainGroup=new THREE.Group();scene.add(rainGroup);const drops=new THREE.BufferGeometry();const dropCount=500;const positions=new Float32Array(dropCount*3);for(let i=0;i<dropCount;i++){positions[i*3]=(Math.random()-.5)*55;positions[i*3+1]=Math.random()*25;positions[i*3+2]=(Math.random()-.5)*55}drops.setAttribute('position',new THREE.BufferAttribute(positions,3));const rainPoints=new THREE.Points(drops,new THREE.PointsMaterial({color:0xd9f6ff,size:.09,transparent:true,opacity:.75}));rainGroup.add(rainPoints);rainGroup.visible=false;
+function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>el.classList.remove('show'),2100)}
+document.querySelector('#rotate').onclick=()=>{camera.position.x=-camera.position.x;camera.position.z=-camera.position.z;toast('Đã xoay góc nhìn')};
+document.querySelector('#zoom').onclick=()=>{camera.position.multiplyScalar(.86);controls.update()};
+document.querySelector('#day').onclick=()=>{night=!night;scene.background.set(night?0x152d48:0x9bcbd1);scene.fog.color.set(night?0x152d48:0x9bcbd1);sun.intensity=night?.35:3.2;scene.children.filter(o=>o.isPointLight).forEach(l=>l.intensity=night?1.5:0);document.querySelector('#day').textContent=night?'🌙':'☀️';toast(night?'Thành phố về đêm':'Thành phố ban ngày')};
+document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.012:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
+document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
+document.querySelector('#modal').classList.add('show');
+let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+</script></body></html>
