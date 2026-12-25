@@ -424,7 +424,7 @@ const lowBaseGeo=new THREE.BoxGeometry(1,1,1),lowBodyGeo=new THREE.BoxGeometry(1
 const lowBaseInstances=new THREE.InstancedMesh(lowBaseGeo,skylineStone[0],360);
 const lowBodyInstances=new THREE.InstancedMesh(lowBodyGeo,skylineGlass[0],360);
 const lowRoofInstances=new THREE.InstancedMesh(lowRoofGeo,skylineStone[1],360);
-const lowWindowInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(.34,.42,.055),skylineWindow,360*24);
+const lowWindowInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(.34,.42,.055),skylineWindow,360*48);
 const lowDummy=new THREE.Object3D();let lowCount=0,lowWindowCount=0;
 for(let row=0;row<15;row++){
  for(let col=0;col<24;col++){
