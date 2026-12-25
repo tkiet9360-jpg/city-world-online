@@ -105,6 +105,7 @@ const detailGroup=new THREE.Group();world.add(detailGroup);
 
 // SAIGON DISTRICT — recognizable landmark silhouettes and a warm tropical streetscape
 const saigon=new THREE.Group();detailGroup.add(saigon);
+saigon.scale.set(.58,1,.58);saigon.position.set(0,0,-1);
 const sgGlass=mat(0x5aa6b8,.24,.28),sgBlue=mat(0x2d6678,.3,.22),sgCream=mat(0xe8d3a8),sgYellow=mat(0xe6b85e),sgBrick=mat(0xb85d43),sgRoof=mat(0x9b5542),sgDark=mat(0x344b50),sgGold=mat(0xffd77a,.35,.3);
 function sgBox(parent,w,h,d,m,x,y,z){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y+h/2,z);q.castShadow=true;q.receiveShadow=true;parent.add(q);return q}
 function sgCylinder(parent,rt,rb,h,m,x,y,z,n=12){const q=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);q.position.set(x,y+h/2,z);q.castShadow=true;parent.add(q);return q}
