@@ -46,6 +46,7 @@ addAsset('ruas/asfalto_cruzamento',0,0,1,0);
 const canal=new THREE.Mesh(new THREE.BoxGeometry(2,.16,42),water);canal.position.set(24,-.20,0);world.add(canal);
 addAsset('ruas/ponte',24,0,1,Math.PI/2);
 
+const occupied=new Set();const buildings=[];const placed=[];let demolishMode=false;
 const district=[['tower',-12,-4],['home',-12,4],['shop',-8,8],['home',-16,8],['home',8,-12],['shop',12,-12],['tower',16,-8],['home',8,-8],['shop',-8,16],['home',-12,16],['tower',-16,12],['home',-8,-16],['home',4,12],['tower',8,16],['shop',12,8],['home',16,12],['home',-4,12],['shop',-16,-4],['home',16,-16],['tower',12,-16],['home',4,-12],['home',-4,-12],['shop',-16,4],['home',16,4]];
 const assetFor={home:'residencial/casa_simples_b',tower:'residencial/predio_alto',shop:'comercial/shopping',park:'parques/parque'};
 async function building(kind,x,z){return addAsset(assetFor[kind]||assetFor.home,x,z,kind==='shop'?1:1.25)}
@@ -57,7 +58,6 @@ addTraffic('veiculos/onibus',-12,-.35,'x',.018,-Math.PI/2);
 for(let i=-3;i<=3;i++){addAsset('mobiliario/semaforo',i*4,2.1,1,0);addAsset('mobiliario/poste_luz',i*6,5,1,0)}
 for(let i=-3;i<=3;i++)addAsset('vegetacao/ipe_amarelo',-20,i*5,1,0);
 for(let i=-2;i<=2;i++)addAsset('parques/parque',-24,i*9,.5,0);
-const occupied=new Set();const buildings=[];const placed=[];let demolishMode=false;
 function key(x,z){return x+','+z}
 function place(kind,x,z){if(demolishMode){const obj=buildings.find(v=>v.x===x&&v.z===z);if(!obj){toast('Không có công trình để phá ở ô này');return}world.remove(obj.mesh);buildings.splice(buildings.indexOf(obj),1);occupied.delete(key(x,z));const refund=Math.round(obj.cost*.45);const coins=Number(document.querySelector('#coins').dataset.value||12500)+refund;document.querySelector('#coins').dataset.value=coins;document.querySelector('#coins').textContent=coins.toLocaleString('en-US');saveCity();toast('Đã phá dỡ • hoàn lại '+refund+' xu');return}const cost={home:400,tower:1200,shop:900,park:250}[kind];let coins=Number(document.querySelector('#coins').dataset.value||12500);if(coins<cost){toast('Không đủ xu để xây công trình!');return}if(occupied.has(key(x,z))){toast('Ô đất này đã có công trình.');return}
  // prevent road/plaza/water zones
