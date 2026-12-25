@@ -173,6 +173,43 @@ function sgTree(x,z,scale=1){const g=new THREE.Group();saigon.add(g);sgCylinder(
  for(let i=-12;i<=12;i+=4){sgTree(i,-9.7,.78);sgCylinder(saigon,.055,.075,2.8,sgDark,i,0,-12.1,8);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),sgGold);lamp.position.set(i,2.9,-12.1);saigon.add(lamp)}
  const river=new THREE.Mesh(new THREE.PlaneGeometry(58,13),water);river.rotation.x=-Math.PI/2;river.position.set(0,-.29,-4);saigon.add(river);
 }
+// SAIGON BRIDGE — broad concrete river crossing, piers, railings and traffic
+{
+ const g=new THREE.Group();saigon.add(g);
+ const bx=9,bz=-4;
+ const concrete=mat(0xb8c2bd),deck=mat(0x39474a),rail=mat(0xe5e2d6),lane=mat(0xf3df9b);
+ // Long elevated deck crossing the Saigon River
+ sgBox(g,5.8,.48,22,deck,bx,2.65,bz);
+ sgBox(g,6.15,.22,22.35,concrete,bx,2.98,bz);
+ // parapets and repeating light posts
+ for(const sideSign of [-1,1]){
+  sgBox(g,.18,.78,22.1,rail,bx+sideSign*2.88,3.08,bz);
+  for(let z=-13;z<=5;z+=3){
+   sgCylinder(g,.055,.07,1.05,sgDark,bx+sideSign*2.55,3.1,z,8);
+   const glow=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),sgGold);
+   glow.position.set(bx+sideSign*2.55,4.18,z);g.add(glow);
+  }
+ }
+ // lane divider and road markings
+ sgBox(g,.055,.025,20.8,lane,bx,3.11,bz);
+ for(let z=-13;z<=5;z+=2.8){
+  sgBox(g,.12,.025,.9,lane,bx-.9,3.115,z);
+  sgBox(g,.12,.025,.9,lane,bx+.9,3.115,z);
+ }
+ // Four robust river piers and tapered pier heads
+ for(const z of [-10,2]){
+  sgBox(g,1.15,2.9,1.25,concrete,bx,0.05,z);
+  sgBox(g,2.15,.38,1.8,concrete,bx,2.25,z);
+ }
+ // approach embankments
+ sgBox(g,7,.34,3.8,concrete,bx,2.35,-15.2);
+ sgBox(g,7,.34,3.8,concrete,bx,2.35,7.2);
+ // small moving-looking cars placed on the bridge
+ for(const [x,z,c] of [[bx-1.25,-8,0xe9eee9],[bx+.9,-2,0xd45b42],[bx-1.1,4,0x4c91b0]]){
+  sgBox(g,.72,.38,1.25,mat(c),x,3.12,z);
+  sgBox(g,.62,.25,.62,sgBlue,x,3.48,z-.05);
+ }
+}
 // Nguyen Hue boulevard: patterned paving, palms and a civic square
 {
  sgBox(saigon,22,.12,5.5,mat(0xd9c6a2),0,-.12,8);
