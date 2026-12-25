@@ -24,10 +24,10 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const mount=document.querySelector('#game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fbfca);scene.fog=new THREE.Fog(0x8fbfca,62,135);
-const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,300);camera.position.set(0,43,57);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fbfca);scene.fog=new THREE.Fog(0x8fbfca,95,225);
+const camera=new THREE.PerspectiveCamera(49,innerWidth/innerHeight,.1,500);camera.position.set(0,68,86);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.physicallyCorrectLights=true;mount.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,3,-7);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=1.38;controls.minDistance=17;controls.maxDistance=95;controls.maxAzimuthAngle=Infinity;controls.minAzimuthAngle=-Infinity;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,7,-8);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=1.38;controls.minDistance=17;controls.maxDistance=180;controls.maxAzimuthAngle=Infinity;controls.minAzimuthAngle=-Infinity;
 scene.add(new THREE.HemisphereLight(0xe8f5ff,0x52685b,1.55));const sun=new THREE.DirectionalLight(0xffedcf,3.0);sun.position.set(-22,38,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 // Fine procedural surface maps: subtle grass grain, asphalt aggregate and river ripples.
@@ -44,7 +44,7 @@ const water=new THREE.MeshPhysicalMaterial({color:0x4d9fac,roughness:.2,metalnes
 water.map=surfaceMap('#4b9eaa','#c3e5df',83);water.map.repeat.set(3,15);
 water.normalMap=surfaceMap('#808080','#b8b8b8',91);water.normalScale.set(.16,.42);
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(180,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vP; void main(){vec4 w=modelMatrix*vec4(position,1.0);vP=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 vP; void main(){float h=normalize(vP).y;vec3 low=vec3(0.82,0.91,0.91);vec3 mid=vec3(0.38,0.67,0.76);vec3 high=vec3(0.12,0.34,0.53);vec3 col=mix(low,mid,smoothstep(-0.12,0.42,h));col=mix(col,high,smoothstep(0.42,0.95,h));gl_FragColor=vec4(col,1.0);}' }));scene.add(skyDome);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.32;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(240,240),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.32;ground.receiveShadow=true;scene.add(ground);
 const world=new THREE.Group();scene.add(world);
 function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cyl(parent,r1,r2,h,material,x,y,z,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),material);o.position.set(x,y+h/2,z);o.castShadow=true;parent.add(o);return o}
@@ -107,7 +107,7 @@ let night=false,rain=false;const rainGroup=new THREE.Group();scene.add(rainGroup
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>el.classList.remove('show'),2100)}
 document.querySelector('#rotate').onclick=()=>{camera.position.x=-camera.position.x;camera.position.z=-camera.position.z;toast('Đã xoay góc nhìn')};
 document.querySelector('#zoom').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(.86).add(controls.target);controls.update()};
-document.querySelector('#panorama').onclick=()=>{controls.target.set(0,3,-7);camera.position.set(0,43,57);controls.update();toast('Toàn cảnh Sài Gòn')};
+document.querySelector('#panorama').onclick=()=>{controls.target.set(0,7,-8);camera.position.set(0,68,86);controls.update();toast('Toàn cảnh Sài Gòn')};
 document.querySelector('#day').onclick=()=>{night=!night;skyDome.visible=!night;scene.background.set(night?0x152d48:0x8fbfca);scene.fog.color.set(night?0x152d48:0x8fbfca);sun.intensity=night?.35:3.2;scene.children.filter(o=>o.isPointLight).forEach(l=>l.intensity=night?1.5:0);document.querySelector('#day').textContent=night?'🌙':'☀️';toast(night?'Thành phố về đêm':'Thành phố ban ngày')};
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.006:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
@@ -119,7 +119,7 @@ const detailGroup=new THREE.Group();world.add(detailGroup);
 
 // SAIGON DISTRICT — recognizable landmark silhouettes and a warm tropical streetscape
 const saigon=new THREE.Group();detailGroup.add(saigon);
-saigon.scale.set(.58,1,.58);saigon.position.set(0,0,-1);
+saigon.scale.set(.78,1,.78);saigon.position.set(0,0,-1);
 const sgGlass=mat(0x5aa6b8,.24,.28),sgBlue=mat(0x2d6678,.3,.22),sgCream=mat(0xe8d3a8),sgYellow=mat(0xe6b85e),sgBrick=mat(0xb85d43),sgRoof=mat(0x9b5542),sgDark=mat(0x344b50),sgGold=mat(0xffd77a,.35,.3);
 function sgBox(parent,w,h,d,m,x,y,z){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y+h/2,z);q.castShadow=true;q.receiveShadow=true;parent.add(q);return q}
 function sgCylinder(parent,rt,rb,h,m,x,y,z,n=12){const q=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);q.position.set(x,y+h/2,z);q.castShadow=true;parent.add(q);return q}
@@ -339,6 +339,113 @@ for(let i=0;i<9;i++){
 for(const [x,z,s,r] of [[-34,-30,2.1,.1],[-39,-8,2.5,.3],[-34,22,1.9,.6],[34,-28,2.3,.2],[39,-5,2.7,.4],[35,24,2.0,.8],[-8,-38,1.8,.2],[12,-39,2.2,.1]]){
  addAsset('residencial/predio_alto',x,z,s,r);
 }
+
+// FULL SAIGON PANORAMA — broad urban districts beyond the playable island.
+// The skyline is built from varied tapered/faceted architecture, not a row of plain cubes.
+const saigonPanorama=new THREE.Group();world.add(saigonPanorama);
+const skylineGlass=[
+ new THREE.MeshStandardMaterial({color:0x6ca8b4,roughness:.25,metalness:.32}),
+ new THREE.MeshStandardMaterial({color:0x86b9bd,roughness:.3,metalness:.22}),
+ new THREE.MeshStandardMaterial({color:0x4d7f91,roughness:.24,metalness:.4}),
+ new THREE.MeshStandardMaterial({color:0xb7b6a7,roughness:.68,metalness:.08})
+];
+const skylineStone=[mat(0xd0c4ad,.82),mat(0xb9c5c0,.78),mat(0xd8d1bd,.8)];
+const skylineGold=mat(0xd9b875,.34,.48);
+function skylineTower(x,z,h,r,seed=0){
+ const g=new THREE.Group();saigonPanorama.add(g);g.position.set(x,0,z);
+ const glass=skylineGlass[seed%skylineGlass.length],stone=skylineStone[(seed+1)%skylineStone.length];
+ const sides=7+(seed%3),baseR=r*(.82+(seed%4)*.05);
+ // landscaped podium and rounded/faceted main shaft
+ const podium=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.34,baseR*1.48,1.4,sides),stone);podium.position.y=.7;podium.castShadow=true;g.add(podium);
+ const levels=2+(seed%3),stepH=h/(levels+1);let y=1.4;
+ let currentR=baseR;
+ for(let k=0;k<levels;k++){
+  const nextR=baseR*(1-k*.105);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(nextR*.94,currentR,stepH,sides,1),glass);
+  shaft.position.y=y+stepH/2;shaft.castShadow=true;shaft.receiveShadow=true;g.add(shaft);
+  // thin floor bands catch sunlight and break up the glass surface
+  for(let q=1;q<4;q++){
+   const band=new THREE.Mesh(new THREE.CylinderGeometry(nextR*.95,currentR*(1-(q/4)*.04),.075,sides),skylineGold);
+   band.position.y=y+stepH*q/4;g.add(band);
+  }
+  y+=stepH;currentR=nextR*.94;
+ }
+ const crownH=Math.max(2,h*.12);
+ const crown=new THREE.Mesh(new THREE.CylinderGeometry(baseR*.22,currentR,crownH,sides),glass);
+ crown.position.y=y+crownH/2;crown.castShadow=true;g.add(crown);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(baseR*.32,Math.max(1.8,h*.075),sides),seed%2?skylineGold:stone);
+ roof.position.y=y+crownH+Math.max(.9,h*.0375);g.add(roof);
+ // vertical facade fins, deliberately sparse for a clean distant silhouette
+ for(let a=0;a<sides;a++){
+  const angle=a*Math.PI*2/sides;
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.075,h*.78,.075),skylineGold);
+  fin.position.set(Math.cos(angle)*baseR*.88,1.4+h*.39,Math.sin(angle)*baseR*.88);
+  fin.rotation.y=-angle;g.add(fin);
+ }
+ // rooftop mechanical crown
+ const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,Math.max(1,h*.055),6),skylineGold);
+ antenna.position.y=h+2.3;g.add(antenna);
+ return g;
+}
+// Dense but varied districts form a continuous metropolitan horizon around central Saigon.
+const skylineRows=[
+ [-66,-66,9,22],[-48,-72,7,29],[-28,-78,8,35],[-7,-82,7,25],[16,-78,9,39],[39,-72,8,30],[63,-62,10,23],
+ [-78,-35,8,19],[-57,-43,7,25],[-39,-48,8,31],[-18,-53,7,21],[8,-55,8,32],[31,-49,9,27],[54,-42,8,34],[76,-30,9,21],
+ [-83,0,8,18],[-66,7,9,24],[-49,15,7,20],[49,16,8,25],[69,9,9,19],[85,0,8,22],
+ [-72,35,8,18],[-51,43,9,22],[-29,50,8,18],[0,54,9,22],[28,49,8,19],[52,42,9,25],[74,32,8,18]
+];
+skylineRows.forEach(([x,z,r,h],i)=>skylineTower(x,z,h,r,i));
+// A finer belt of low-rise Saigon neighbourhoods links the landmark core to the skyline.
+for(let row=0;row<5;row++){
+ for(let col=0;col<15;col++){
+  const x=-72+col*10+(row%2)*3;
+  const z=-58+row*13;
+  if(Math.abs(x)<27&&Math.abs(z)<25)continue;
+  const seed=(row*17+col*7)%9;
+  const h=5+(seed%4)*1.6,r=2.2+(seed%3)*.45;
+  const g=new THREE.Group();saigonPanorama.add(g);g.position.set(x,0,z);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(r*1.18,r*1.35,.65,6),skylineStone[seed%3]);base.position.y=.325;g.add(base);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(r*.86,r,h,6),skylineGlass[seed%4]);body.position.y=.65+h/2;body.castShadow=true;g.add(body);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(r*.92,1.2,6),seed%2?skylineStone[1]:skylineGold);roof.position.y=.65+h+.6;g.add(roof);
+ }
+}
+// A wide, gently bending Saigon River ribbon on the far side of the historic centre.
+{
+ const path=[[-112,-43],[-88,-48],[-62,-44],[-37,-37],[-12,-39],[14,-46],[40,-48],[66,-42],[92,-34],[116,-37]];
+ const verts=[],uv=[],indices=[];
+ for(let i=0;i<path.length;i++){
+  const [x,z]=path[i],prev=path[Math.max(0,i-1)],next=path[Math.min(path.length-1,i+1)];
+  const dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz)||1;
+  const nx=-dz/len,nz=dx/len,width=8+(i%3)*1.2;
+  verts.push(x+nx*width,-.255,z+nz*width,x-nx*width,-.255,z-nz*width);
+  uv.push(0,i/(path.length-1)*8,1,i/(path.length-1)*8);
+  if(i<path.length-1){const a=i*2;indices.push(a,a+1,a+2,a+1,a+3,a+2)}
+ }
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();
+ const riverMat=water.clone();riverMat.side=THREE.DoubleSide;riverMat.color.set(0x438f9e);riverMat.roughness=.22;
+ const riverMesh=new THREE.Mesh(geo,riverMat);riverMesh.receiveShadow=true;saigonPanorama.add(riverMesh);
+ // Pale stone riverbanks follow both sides of the winding waterway.
+ for(const sign of [-1,1]){
+  const bankVerts=[];
+  for(let i=0;i<path.length;i++){
+   const [x,z]=path[i],prev=path[Math.max(0,i-1)],next=path[Math.min(path.length-1,i+1)];
+   const dx=next[0]-prev[0],dz=next[1]-prev[1],len=Math.hypot(dx,dz)||1,nx=-dz/len,nz=dx/len,w=8+(i%3)*1.2;
+   bankVerts.push(x+nx*(w+1.1)*sign,-.17,z+nz*(w+1.1)*sign,x+nx*(w+2.2)*sign,-.17,z+nz*(w+2.2)*sign);
+  }
+  const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(bankVerts,3));
+  const bi=[];for(let i=0;i<path.length-1;i++){const a=i*2;bi.push(a,a+1,a+2,a+1,a+3,a+2)}bg.setIndex(bi);bg.computeVertexNormals();
+  const bank=new THREE.Mesh(bg,new THREE.MeshStandardMaterial({color:0xc5b99d,roughness:.9,side:THREE.DoubleSide}));saigonPanorama.add(bank);
+ }
+}
+// distant tree belts soften the transition from the city to the horizon
+const distantTreeMat=[mat(0x477e58,.95),mat(0x5c9561,.96),mat(0x739f69,.96)];
+for(let i=0;i<95;i++){
+ const x=-92+(i*37)%184,z=-72+(i*23)%142;
+ if(Math.abs(x)<28&&Math.abs(z)<22)continue;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.5,6),mat(0x795b40));trunk.position.set(x,.75,z);saigonPanorama.add(trunk);
+ const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15+(i%3)*.22,1),distantTreeMat[i%3]);crown.position.set(x,2.05+(i%3)*.2,z);crown.scale.set(1,1.15,.92);saigonPanorama.add(crown);
+}
+
 // Warm evening window glow on street fixtures
 const lampGlow=new THREE.PointLight(0xffd79a,0,18,2);lampGlow.position.set(0,7,0);scene.add(lampGlow);
 
