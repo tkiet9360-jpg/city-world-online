@@ -83,6 +83,63 @@ document.querySelector('#day').onclick=()=>{night=!night;scene.background.set(ni
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.012:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
 document.querySelector('#modal').classList.add('show');
-let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();for(const v of traffic){if(v.axis==='x'){v.g.position.x+=v.speed;if(v.g.position.x>19)v.g.position.x=-19}else{v.g.position.z+=v.speed;if(v.g.position.z>19)v.g.position.z=-19}}if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
+
+// CITY WORLD visual pass: streetscape, waterfront, plaza and skyline dressing
+const detailGroup=new THREE.Group();world.add(detailGroup);
+const paintMat=mat(0xf4e8bd,.72),curbMat=mat(0xe8e0ca),paverMat=mat(0xb8c8b8),plazaMat=mat(0xd8d8c3),glassMat=new THREE.MeshStandardMaterial({color:0x8ed6e5,roughness:.22,metalness:.18,emissive:0x16404a,emissiveIntensity:.12});
+function slab(w,h,d,m,x,y,z,parent=detailGroup){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.receiveShadow=true;q.castShadow=true;parent.add(q);return q}
+function stripe(x,z,w,d,rot=0){const q=slab(w,.018,d,paintMat,x,-.205,z);q.rotation.y=rot;return q}
+// Detailed lane markings and zebra crossings on the central avenues
+for(let n=-8;n<=8;n++){
+ if(n!==0){stripe(n*2,-.03,.72,.075);stripe(-.03,n*2,.075,.72)}
+}
+for(let i=-4;i<=4;i++){
+ if(i!==0){slab(.12,.022,.34,paintMat,i*.22,-.195,2.65);slab(.12,.022,.34,paintMat,i*.22,-.195,-2.65);slab(.34,.022,.12,paintMat,2.65,-.195,i*.22);slab(.34,.022,.12,paintMat,-2.65,-.195,i*.22)}
+}
+// Raised sidewalks and planted boulevard edges
+slab(38,.12,.46,curbMat,0,-.24,1.32);slab(38,.12,.46,curbMat,0,-.24,-1.32);
+slab(.46,.12,38,curbMat,1.32,-.24,0);slab(.46,.12,38,curbMat,-1.32,-.24,0);
+for(let n=-8;n<=8;n+=2){
+ if(n!==0){
+  // tiny planted street islands with warm paving
+  const x=n*2;
+  if(Math.abs(x)<17){slab(.72,.08,.72,paverMat,x,-.23,3.35);slab(.72,.08,.72,paverMat,x,-.23,-3.35)}
+ }
+}
+// Waterfront promenade, embankments and a landscaped riverside
+slab(2.45,.32,43,curbMat,22.55,-.24,0);
+slab(.24,.42,43,mat(0x789b91),23.78,-.18,0);
+slab(.24,.42,43,mat(0x789b91),25.22,-.18,0);
+for(let z=-19;z<=19;z+=3){
+ slab(.12,.16,.12,mat(0xf5d58c),21.45,-.12,z);
+}
+// Riverside promenade paving and evenly spaced decorative trees
+slab(3.4,.12,42,paverMat,19.1,-.22,0);
+for(let z=-18;z<=18;z+=6){
+ addAsset('vegetacao/ipe_amarelo',17.1,z,.78,0);
+ addAsset('mobiliario/poste_luz',20.6,z,1,0);
+}
+// A small civic plaza with a fountain and garden rings
+const plaza=new THREE.Group();detailGroup.add(plaza);
+const plazaBase=new THREE.Mesh(new THREE.CircleGeometry(4.2,48),plazaMat);plazaBase.rotation.x=-Math.PI/2;plazaBase.position.set(-23,-.24,-22);plaza.add(plazaBase);
+const fountainBasin=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.6,.34,32),mat(0xd7e0d7));fountainBasin.position.set(-23,-.04,-22);plaza.add(fountainBasin);
+const fountainWater=new THREE.Mesh(new THREE.CylinderGeometry(1.28,1.28,.08,32),water);fountainWater.position.set(-23,.15,-22);plaza.add(fountainWater);
+const fountainJet=new THREE.Mesh(new THREE.CylinderGeometry(.09,.16,1.05,12),mat(0x9bdde5,.18));fountainJet.position.set(-23,.68,-22);plaza.add(fountainJet);
+for(let a=0;a<8;a++){const ang=a*Math.PI/4;addAsset('vegetacao/ipe_amarelo',-23+Math.cos(ang)*3.15,-22+Math.sin(ang)*3.15,.58,ang)}
+// Soft clouds add depth to the skyline without obscuring the playable city
+const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.72});
+for(let i=0;i<9;i++){
+ const cloud=new THREE.Group();scene.add(cloud);
+ for(let j=0;j<4;j++){const puff=new THREE.Mesh(new THREE.SphereGeometry(.9+((i+j)%3)*.22,12,9),cloudMat);puff.position.set(j*.95,Math.sin(j*1.7)*.18,0);puff.scale.y=.48;cloud.add(puff)}
+ cloud.position.set(-42+(i*13)%84,18+(i%3)*3,-38+(i*19)%76);cloud.userData.drift=.0015+(i%3)*.0006;
+}
+// More atmospheric city skyline beyond the active building grid
+for(const [x,z,s,r] of [[-34,-30,2.1,.1],[-39,-8,2.5,.3],[-34,22,1.9,.6],[34,-28,2.3,.2],[39,-5,2.7,.4],[35,24,2.0,.8],[-8,-38,1.8,.2],[12,-39,2.2,.1]]){
+ addAsset('residencial/predio_alto',x,z,s,r);
+}
+// Warm evening window glow on street fixtures
+const lampGlow=new THREE.PointLight(0xffd79a,0,18,2);lampGlow.position.set(0,7,0);scene.add(lampGlow);
+
+let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();for(const c of scene.children){if(c.userData&&c.userData.drift){c.position.x+=c.userData.drift;if(c.position.x>48)c.position.x=-48}}lampGlow.intensity=night?1.2:0;for(const v of traffic){if(v.axis==='x'){v.g.position.x+=v.speed;if(v.g.position.x>19)v.g.position.x=-19}else{v.g.position.z+=v.speed;if(v.g.position.z>19)v.g.position.z=-19}}if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 </script></body></html>
