@@ -26,9 +26,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8fbfca);scene.fog=new THREE.Fog(0x8fbfca,175,430);
 const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,1000);camera.position.set(0,68,86);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.physicallyCorrectLights=true;mount.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.physicallyCorrectLights=true;mount.appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,7,-8);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=1.38;controls.minDistance=17;controls.maxDistance=280;controls.maxAzimuthAngle=Infinity;controls.minAzimuthAngle=-Infinity;
-scene.add(new THREE.HemisphereLight(0xe8f5ff,0x52685b,1.55));const sun=new THREE.DirectionalLight(0xffedcf,3.0);sun.position.set(-22,38,18);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-42;sun.shadow.camera.right=42;sun.shadow.camera.top=42;sun.shadow.camera.bottom=-42;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x43534a,1.75));const sun=new THREE.DirectionalLight(0xfff1dc,3.35);sun.position.set(-34,58,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-68;sun.shadow.camera.right=68;sun.shadow.camera.top=68;sun.shadow.camera.bottom=-68;sun.shadow.bias=-.00018;sun.shadow.normalBias=.025;scene.add(sun);const fillLight=new THREE.DirectionalLight(0x9bc8df,.72);fillLight.position.set(42,24,-35);scene.add(fillLight);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 // Fine procedural surface maps: subtle grass grain, asphalt aggregate and river ripples.
 function surfaceMap(base,grain,seed=1){
@@ -107,7 +107,7 @@ let night=false,rain=false;const rainGroup=new THREE.Group();scene.add(rainGroup
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>el.classList.remove('show'),2100)}
 document.querySelector('#rotate').onclick=()=>{camera.position.x=-camera.position.x;camera.position.z=-camera.position.z;toast('Đã xoay góc nhìn')};
 document.querySelector('#zoom').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(.86).add(controls.target);controls.update()};
-document.querySelector('#panorama').onclick=()=>{controls.target.set(0,4,-8);camera.position.set(0,178,238);camera.fov=66;camera.updateProjectionMatrix();controls.update();toast('Toàn cảnh đại đô thị Sài Gòn 360°')};
+document.querySelector('#panorama').onclick=()=>{controls.target.set(0,4,-8);camera.position.set(0,154,224);camera.fov=62;camera.updateProjectionMatrix();controls.update();toast('Toàn cảnh đại đô thị Sài Gòn 360°')};
 document.querySelector('#day').onclick=()=>{night=!night;skyDome.visible=!night;scene.background.set(night?0x152d48:0x8fbfca);scene.fog.color.set(night?0x152d48:0x8fbfca);sun.intensity=night?.35:3.2;scene.children.filter(o=>o.isPointLight).forEach(l=>l.intensity=night?1.5:0);document.querySelector('#day').textContent=night?'🌙':'☀️';toast(night?'Thành phố về đêm':'Thành phố ban ngày')};
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.006:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
@@ -344,23 +344,25 @@ for(const [x,z,s,r] of [[-34,-30,2.1,.1],[-39,-8,2.5,.3],[-34,22,1.9,.6],[34,-28
 // The skyline is built from varied tapered/faceted architecture, not a row of plain cubes.
 const saigonPanorama=new THREE.Group();world.add(saigonPanorama);
 const skylineGlass=[
- new THREE.MeshStandardMaterial({color:0x6ca8b4,roughness:.25,metalness:.32}),
- new THREE.MeshStandardMaterial({color:0x86b9bd,roughness:.3,metalness:.22}),
- new THREE.MeshStandardMaterial({color:0x4d7f91,roughness:.24,metalness:.4}),
- new THREE.MeshStandardMaterial({color:0xb7b6a7,roughness:.68,metalness:.08})
+ new THREE.MeshPhysicalMaterial({color:0x5c9eae,roughness:.19,metalness:.34,clearcoat:.9,clearcoatRoughness:.12}),
+ new THREE.MeshPhysicalMaterial({color:0x9acbd0,roughness:.22,metalness:.22,clearcoat:.85}),
+ new THREE.MeshPhysicalMaterial({color:0x426f83,roughness:.2,metalness:.42,clearcoat:1}),
+ new THREE.MeshStandardMaterial({color:0xb7b6a7,roughness:.76,metalness:.06})
 ];
-const skylineStone=[mat(0xd0c4ad,.82),mat(0xb9c5c0,.78),mat(0xd8d1bd,.8)];
-const skylineGold=mat(0xd9b875,.34,.48);
+const skylineStone=[mat(0xc8bca8,.88),mat(0xaebbb7,.82),mat(0xd6cdbb,.86)];
+const skylineGold=new THREE.MeshStandardMaterial({color:0xc6a66a,roughness:.3,metalness:.62});
+const skylineWindow=new THREE.MeshPhysicalMaterial({color:0x9ed9e8,roughness:.13,metalness:.38,clearcoat:1,emissive:0x102d38,emissiveIntensity:.16});
+const skylineShadow=mat(0x354c55,.62,.16);
 function skylineTower(x,z,h,r,seed=0){
  const g=new THREE.Group();saigonPanorama.add(g);g.position.set(x,0,z);
  const glass=skylineGlass[seed%skylineGlass.length],stone=skylineStone[(seed+1)%skylineStone.length];
- const sides=10+(seed%3)*2,baseR=r*(.82+(seed%4)*.05);
+ const sides=18+(seed%3)*2,baseR=r*(.82+(seed%4)*.05);
  // Podium with a landscaped setback, glass lobby and layered terraces.
  const podium=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.52,baseR*1.62,1.55,sides),stone);podium.position.y=.775;podium.castShadow=true;g.add(podium);
  const lobby=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.43,baseR*1.43,.82,sides),skylineGlass[1]);lobby.position.y=1.82;g.add(lobby);
  const terrace=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.72,baseR*1.72,.22,sides),skylineGold);terrace.position.y=2.32;g.add(terrace);
  const levels=3+(seed%3),stepH=h/(levels+1);let y=2.42,currentR=baseR;
- const windowMat=new THREE.MeshStandardMaterial({color:seed%3===0?0xc4e8e8:0x9ed1df,roughness:.2,metalness:.32,emissive:0x173b48,emissiveIntensity:.12});
+ const windowMat=skylineWindow.clone();windowMat.color.set(seed%3===0?0xc4e8e8:0x9ed1df);
  const windowGeo=new THREE.BoxGeometry(Math.max(.34,r*.22),Math.max(.55,stepH*.34),.075);
  const windowInstances=new THREE.InstancedMesh(windowGeo,windowMat,levels*sides*3);
  const mullionGeo=new THREE.BoxGeometry(.055,stepH*.82,.09);
@@ -418,25 +420,34 @@ const skylineRows=[
 ];
 skylineRows.forEach(([x,z,r,h],i)=>skylineTower(x,z,h,r,i));
 // A finer belt of low-rise Saigon neighbourhoods links the landmark core to the skyline.
-const lowBaseGeo=new THREE.CylinderGeometry(1,1,.65,6),lowBodyGeo=new THREE.CylinderGeometry(.86,1,1,6),lowRoofGeo=new THREE.ConeGeometry(.92,1.2,6);
+const lowBaseGeo=new THREE.BoxGeometry(1,1,1),lowBodyGeo=new THREE.BoxGeometry(1,1,1),lowRoofGeo=new THREE.BoxGeometry(1,1,1);
 const lowBaseInstances=new THREE.InstancedMesh(lowBaseGeo,skylineStone[0],360);
 const lowBodyInstances=new THREE.InstancedMesh(lowBodyGeo,skylineGlass[0],360);
-const lowRoofInstances=new THREE.InstancedMesh(lowRoofGeo,skylineGold,360);
-const dummy=new THREE.Object3D();let lowCount=0;
+const lowRoofInstances=new THREE.InstancedMesh(lowRoofGeo,skylineStone[1],360);
+const lowWindowInstances=new THREE.InstancedMesh(new THREE.BoxGeometry(.34,.42,.055),skylineWindow,360*24);
+const lowDummy=new THREE.Object3D();let lowCount=0,lowWindowCount=0;
 for(let row=0;row<15;row++){
  for(let col=0;col<24;col++){
   const x=-150+col*13+(row%2)*3,z=-126+row*17;
   if(Math.abs(x)<31&&Math.abs(z)<30)continue;
   if(Math.abs(z-( -4+Math.sin(x/58)*10))<13)continue;
-  const seed=(row*17+col*7)%13,h=4.5+(seed%5)*1.45,r=1.7+(seed%4)*.38;
-  dummy.position.set(x,.325,z);dummy.scale.set(r*1.18,1,r*1.35);dummy.updateMatrix();lowBaseInstances.setMatrixAt(lowCount,dummy.matrix);
-  dummy.position.set(x,.65+h/2,z);dummy.scale.set(r,h,r);dummy.updateMatrix();lowBodyInstances.setMatrixAt(lowCount,dummy.matrix);
-  dummy.position.set(x,.65+h+.6,z);dummy.scale.set(r,1,r);dummy.updateMatrix();lowRoofInstances.setMatrixAt(lowCount,dummy.matrix);
+  const seed=(row*17+col*7)%13,h=4.5+(seed%5)*1.45,r=1.7+(seed%4)*.38,depth=r*(1.05+(seed%3)*.12);
+  lowDummy.position.set(x,.32,z);lowDummy.scale.set(r*2.35,.62,depth*2.25);lowDummy.rotation.set(0,0,0);lowDummy.updateMatrix();lowBaseInstances.setMatrixAt(lowCount,lowDummy.matrix);
+  lowDummy.position.set(x,.65+h/2,z);lowDummy.scale.set(r*2,h,depth*2);lowDummy.updateMatrix();lowBodyInstances.setMatrixAt(lowCount,lowDummy.matrix);
+  lowDummy.position.set(x,.65+h+.16,z);lowDummy.scale.set(r*2.12,.32,depth*2.12);lowDummy.updateMatrix();lowRoofInstances.setMatrixAt(lowCount,lowDummy.matrix);
+  const floors=Math.max(2,Math.floor(h/2.1));
+  for(let floor=0;floor<floors;floor++){const wy=.9+floor*(h-.8)/floors;for(let n=-1;n<=1;n++){
+   lowDummy.position.set(x+n*r*.56,wy,z+depth+.035);lowDummy.rotation.set(0,0,0);lowDummy.scale.set(1,1,1);lowDummy.updateMatrix();lowWindowInstances.setMatrixAt(lowWindowCount++,lowDummy.matrix);
+   lowDummy.position.set(x+n*r*.56,wy,z-depth-.035);lowDummy.rotation.set(0,Math.PI,0);lowDummy.updateMatrix();lowWindowInstances.setMatrixAt(lowWindowCount++,lowDummy.matrix);
+   lowDummy.position.set(x+r+.035,wy,z+n*depth*.56);lowDummy.rotation.set(0,Math.PI/2,0);lowDummy.updateMatrix();lowWindowInstances.setMatrixAt(lowWindowCount++,lowDummy.matrix);
+   lowDummy.position.set(x-r-.035,wy,z+n*depth*.56);lowDummy.rotation.set(0,-Math.PI/2,0);lowDummy.updateMatrix();lowWindowInstances.setMatrixAt(lowWindowCount++,lowDummy.matrix);
+  }}
   lowCount++;
  }
 }
-lowBaseInstances.count=lowCount;lowBodyInstances.count=lowCount;lowRoofInstances.count=lowCount;
-saigonPanorama.add(lowBaseInstances,lowBodyInstances,lowRoofInstances);
+lowBaseInstances.count=lowCount;lowBodyInstances.count=lowCount;lowRoofInstances.count=lowCount;lowWindowInstances.count=lowWindowCount;
+saigonPanorama.add(lowBaseInstances,lowBodyInstances,lowRoofInstances,lowWindowInstances);
+
 // ONE CONTINUOUS SAI GON RIVER — bends through the whole metropolitan map.
 const saigonRiverCurve=new THREE.CatmullRomCurve3([
  new THREE.Vector3(-210,-.25,-34),new THREE.Vector3(-165,-.25,-29),
@@ -500,5 +511,5 @@ treeTrunks.count=treeCount;treeCrowns.count=treeCount;saigonPanorama.add(treeTru
 const lampGlow=new THREE.PointLight(0xffd79a,0,18,2);lampGlow.position.set(0,7,0);scene.add(lampGlow);
 
 let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();for(const c of scene.children){if(c.userData&&c.userData.drift){c.position.x+=c.userData.drift;if(c.position.x>48)c.position.x=-48}}lampGlow.intensity=night?1.2:0;for(const v of traffic){if(v.axis==='x'){v.g.position.x+=v.speed;if(v.g.position.x>19)v.g.position.x=-19}else{v.g.position.z+=v.speed;if(v.g.position.z>19)v.g.position.z=-19}}if(window.__saigonRiverBoats){for(const b of window.__saigonRiverBoats){b.u=(b.u+.00019)%1;const p=saigonRiverCurve.getPointAt(b.u),d=saigonRiverCurve.getTangentAt(b.u);b.boat.position.set(p.x,.02,p.z);b.boat.rotation.y=Math.atan2(d.x,d.z);b.boat.position.y=.04+Math.sin(t*2+b.u*18)*.035}}fountainJet.scale.y=.72+Math.sin(t*2.4)*.2;fountainWater.scale.setScalar(1+Math.sin(t*1.7)*.025);if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
 </script></body></html>
