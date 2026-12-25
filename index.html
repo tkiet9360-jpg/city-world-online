@@ -16,7 +16,7 @@
 <div class="panel"><div class="panel-head"><div>🏗 XÂY DỰNG THÀNH PHỐ</div><small id="mode">Chọn công trình</small></div><div class="builds">
 <button class="build active" data-kind="home"><b>🏡</b>Nhà phố<br>🪙 400</button><button class="build" data-kind="tower"><b>🏢</b>Chung cư<br>🪙 1.200</button><button class="build" data-kind="shop"><b>🏬</b>Trung tâm<br>🪙 900</button><button class="build" data-kind="park"><b>🌳</b>Công viên<br>🪙 250</button>
 </div><div class="panel-foot"><button id="saveCity">💾 LƯU THÀNH PHỐ</button><button id="demolish">🧹 PHÁ DỠ</button></div></div>
-<div class="tools"><button id="rotate" title="Xoay">⟳</button><button id="day" title="Ngày đêm">☀️</button><button id="weather" title="Thời tiết">🌦</button><button id="zoom" title="Phóng to">＋</button><button id="help" title="Hướng dẫn">?</button></div>
+<div class="tools"><button id="rotate" title="Xoay">⟳</button><button id="day" title="Ngày đêm">☀️</button><button id="weather" title="Thời tiết">🌦</button><button id="panorama" title="Toàn cảnh Sài Gòn">🏙️</button><button id="zoom" title="Phóng to">＋</button><button id="help" title="Hướng dẫn">?</button></div>
 <div class="hint">Chạm ô đất trống để xây • Lưu trên thiết bị</div><div class="toast" id="toast"></div>
 <div class="modal" id="modal"><div class="dialog"><h2>Chào mừng đến CITY WORLD!</h2><p>Xây dựng thành phố mơ ước của bạn. Chọn một công trình ở thanh dưới, sau đó chạm vào ô đất trống. Kéo màn hình để xoay góc nhìn, vuốt hai ngón để phóng to/thu nhỏ.</p><button id="close">Bắt đầu xây dựng</button></div></div>
 <script type="module">
@@ -25,9 +25,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bcbd1);scene.fog=new THREE.Fog(0x9bcbd1,42,95);
-const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,250);camera.position.set(24,27,30);
+const camera=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,.1,300);camera.position.set(0,43,57);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
-const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=1.38;controls.minDistance=17;controls.maxDistance=58;controls.maxAzimuthAngle=Infinity;controls.minAzimuthAngle=-Infinity;
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,3,-7);controls.enableDamping=true;controls.dampingFactor=.06;controls.maxPolarAngle=1.38;controls.minDistance=17;controls.maxDistance=95;controls.maxAzimuthAngle=Infinity;controls.minAzimuthAngle=-Infinity;
 scene.add(new THREE.HemisphereLight(0xe4faff,0x59766d,2.0));const sun=new THREE.DirectionalLight(0xfff0d3,3.2);sun.position.set(-18,32,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x83b98b),grass2=mat(0x91c38c),road=mat(0x4d6268),side=mat(0xd9d5bd),white=mat(0xf5edcf),water=mat(0x4baab7,.24,.15);
@@ -93,7 +93,8 @@ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.
 let night=false,rain=false;const rainGroup=new THREE.Group();scene.add(rainGroup);const drops=new THREE.BufferGeometry();const dropCount=500;const positions=new Float32Array(dropCount*3);for(let i=0;i<dropCount;i++){positions[i*3]=(Math.random()-.5)*55;positions[i*3+1]=Math.random()*25;positions[i*3+2]=(Math.random()-.5)*55}drops.setAttribute('position',new THREE.BufferAttribute(positions,3));const rainPoints=new THREE.Points(drops,new THREE.PointsMaterial({color:0xd9f6ff,size:.09,transparent:true,opacity:.75}));rainGroup.add(rainPoints);rainGroup.visible=false;
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>el.classList.remove('show'),2100)}
 document.querySelector('#rotate').onclick=()=>{camera.position.x=-camera.position.x;camera.position.z=-camera.position.z;toast('Đã xoay góc nhìn')};
-document.querySelector('#zoom').onclick=()=>{camera.position.multiplyScalar(.86);controls.update()};
+document.querySelector('#zoom').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(.86).add(controls.target);controls.update()};
+document.querySelector('#panorama').onclick=()=>{controls.target.set(0,3,-7);camera.position.set(0,43,57);controls.update();toast('Toàn cảnh Sài Gòn')};
 document.querySelector('#day').onclick=()=>{night=!night;scene.background.set(night?0x152d48:0x9bcbd1);scene.fog.color.set(night?0x152d48:0x9bcbd1);sun.intensity=night?.35:3.2;scene.children.filter(o=>o.isPointLight).forEach(l=>l.intensity=night?1.5:0);document.querySelector('#day').textContent=night?'🌙':'☀️';toast(night?'Thành phố về đêm':'Thành phố ban ngày')};
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.012:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
