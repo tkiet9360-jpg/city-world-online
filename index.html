@@ -100,7 +100,83 @@ document.querySelector('#help').onclick=()=>document.querySelector('#modal').cla
 document.querySelector('#modal').classList.add('show');
 
 // CITY WORLD visual pass: streetscape, waterfront, plaza and skyline dressing
+
 const detailGroup=new THREE.Group();world.add(detailGroup);
+
+// SAIGON DISTRICT — recognizable landmark silhouettes and a warm tropical streetscape
+const saigon=new THREE.Group();detailGroup.add(saigon);
+const sgGlass=mat(0x5aa6b8,.24,.28),sgBlue=mat(0x2d6678,.3,.22),sgCream=mat(0xe8d3a8),sgYellow=mat(0xe6b85e),sgBrick=mat(0xb85d43),sgRoof=mat(0x9b5542),sgDark=mat(0x344b50),sgGold=mat(0xffd77a,.35,.3);
+function sgBox(parent,w,h,d,m,x,y,z){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y+h/2,z);q.castShadow=true;q.receiveShadow=true;parent.add(q);return q}
+function sgCylinder(parent,rt,rb,h,m,x,y,z,n=12){const q=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);q.position.set(x,y+h/2,z);q.castShadow=true;parent.add(q);return q}
+function sgWindow(parent,x,y,z,w=.34,h=.58,front='z'){const q=sgBox(parent,w,h,.055,sgBlue,x,y,z);if(front==='x'){q.rotation.y=Math.PI/2}return q}
+function sgTree(x,z,scale=1){const g=new THREE.Group();saigon.add(g);sgCylinder(g,.12,.2,1.25,mat(0x806044),x,0,z,7);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.9*scale,1),mat(0x3f8b59));crown.position.set(x,1.85*scale,z);crown.scale.set(1,1.15,.9);g.add(crown);const crown2=new THREE.Mesh(new THREE.IcosahedronGeometry(.57*scale,1),mat(0x65a85e));crown2.position.set(x+.42*scale,2.05*scale,z+.12);g.add(crown2)}
+// Landmark 81: stepped, tapering glass tower with its signature crown
+{
+ const g=new THREE.Group();saigon.add(g);const x=25,z=-29;
+ sgBox(g,5.6,2.2,5.6,sgDark,x,0,z);
+ const levels=[[4.5,8.5,4.3],[3.9,8.2,3.8],[3.25,8.4,3.2],[2.65,8.2,2.6],[2.0,7.8,2.0]];
+ let y=2.2;for(let i=0;i<levels.length;i++){const [w,h,d]=levels[i];const q=new THREE.Mesh(new THREE.CylinderGeometry(w*.43,w*.56,h,8,1),sgGlass);q.position.set(x,y+h/2,z);q.castShadow=true;g.add(q);for(let yy=y+1;yy<y+h;yy+=1.35)sgBox(g,w*.82,.09,d*.82,sgGold,x,yy,z);y+=h*.83}
+ sgCylinder(g,.05,.48,5.2,sgGold,x,y,z,8);
+ sgBox(g,8,.35,7,mat(0x4e9a83),x,0,z);
+ for(let a=-1;a<=1;a+=2)sgTree(x+a*4,z+5,.8);
+}
+// Bitexco: slim faceted shaft, slanted crown and projecting helipad
+{
+ const g=new THREE.Group();saigon.add(g);const x=-25,z=-25;
+ const shaft=new THREE.Mesh(new THREE.CylinderGeometry(1.55,2.45,19,10,1),sgGlass);shaft.position.set(x,9.5,z);shaft.castShadow=true;g.add(shaft);
+ for(let y=2;y<18;y+=2.2)sgCylinder(g,1.7,2.15,.12,sgGold,x,y,z,10);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(1.5,2.4,10),sgBlue);cap.position.set(x,20,z);g.add(cap);
+ const pad=sgBox(g,4.9,.42,2.2,sgDark,x+2.4,13.2,z);
+ sgBox(g,4.5,.12,1.9,sgGold,x+2.4,13.48,z);
+ sgCylinder(g,2.8,3.1,.35,mat(0xb7a17a),x,0,z,12);
+}
+// Notre-Dame Cathedral: warm red brick, twin square bell towers, pointed spires and rose window
+{
+ const g=new THREE.Group();saigon.add(g);const x=-7,z=-32;
+ sgBox(g,11,5.2,6,sgBrick,x,0,z);sgBox(g,11.4,.45,6.3,sgCream,x,5.1,z);
+ sgBox(g,4.4,1.5,.22,sgCream,x,3.2,z+3.12);
+ const rose=new THREE.Mesh(new THREE.CircleGeometry(.72,24),sgGold);rose.position.set(x,4.15,z+3.27);g.add(rose);
+ for(let a=-1;a<=1;a+=2){const tx=x+a*3.8;sgBox(g,2.35,10,2.4,sgBrick,tx,5.5,z);sgBox(g,2.55,.35,2.6,sgCream,tx,15.45,z);sgCylinder(g,.05,1.35,3.5,sgRoof,tx,15.8,z,4);sgCylinder(g,.04,.12,1.4,sgGold,tx,19.2,z,8);sgBox(g,.65,1.3,.12,sgCream,tx,10.7,z+1.28)}
+ for(let i=-4;i<=4;i+=2)sgWindow(g,x+i,1.25,z+3.06,.72,1.5);
+ sgBox(g,14,.22,8,mat(0x7e9b83),x,-.08,z);
+}
+// Ben Thanh Market: long terracotta roof and the unmistakable central clock tower
+{
+ const g=new THREE.Group();saigon.add(g);const x=10,z=-29;
+ sgBox(g,13,4.1,8,sgCream,x,0,z);
+ for(let i=-1;i<=1;i++){const roof=new THREE.Mesh(new THREE.ConeGeometry(3.3,1.5,4),sgRoof);roof.position.set(x+i*3.8,4.8,z);roof.rotation.y=Math.PI/4;g.add(roof)}
+ sgBox(g,2.4,3.2,2.4,sgYellow,x,4.1,z-1.2);sgBox(g,2.7,.28,2.7,sgCream,x,7.15,z-1.2);
+ const clock=new THREE.Mesh(new THREE.CircleGeometry(.55,32),sgCream);clock.position.set(x,5.8,z-2.43);g.add(clock);
+ sgCylinder(g,.045,.045,.08,sgGold,x,5.8,z-2.49,12);
+ sgCylinder(g,.035,.035,.08,sgGold,x,5.8,z-2.5,12);
+ for(let i=-5;i<=5;i+=2.5){sgBox(g,.13,2.7,.15,sgBrick,x+i,0,z+4.08)}
+ sgBox(g,15,.22,10,mat(0x9c9275),x,-.08,z);
+}
+// Central Post Office: ochre colonial facade, arched arcade rhythm, green shutters
+{
+ const g=new THREE.Group();saigon.add(g);const x=0,z=-19;
+ sgBox(g,13,5.4,5.2,sgYellow,x,0,z);
+ sgBox(g,13.5,.42,5.7,sgCream,x,5.25,z);
+ sgBox(g,4.1,1.2,.25,sgCream,x,3.85,z+2.72);
+ for(let i=-5;i<=5;i+=2.5){
+  sgBox(g,.22,3.7,.34,sgCream,x+i,0,z+2.72);
+  sgBox(g,1.45,.16,.22,sgCream,x+i,3.65,z+2.72);
+  sgWindow(g,x+i,1.1,z+2.78,.72,1.6);
+ }
+ sgBox(g,14,.18,6.2,mat(0xb4a17a),x,-.08,z);
+}
+// Saigon Riverfront promenade, palms, flowering street trees and warm lanterns
+{
+ const riverwalk=sgBox(saigon,27,.18,2.8,mat(0xd9c9a5),0,-.08,-11);
+ for(let i=-12;i<=12;i+=4){sgTree(i,-9.7,.78);sgCylinder(saigon,.055,.075,2.8,sgDark,i,0,-12.1,8);const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),sgGold);lamp.position.set(i,2.9,-12.1);saigon.add(lamp)}
+ const river=new THREE.Mesh(new THREE.PlaneGeometry(58,13),water);river.rotation.x=-Math.PI/2;river.position.set(0,-.29,-4);saigon.add(river);
+}
+// Nguyen Hue boulevard: patterned paving, palms and a civic square
+{
+ sgBox(saigon,22,.12,5.5,mat(0xd9c6a2),0,-.12,8);
+ for(let i=-9;i<=9;i+=3){sgBox(saigon,.08,.025,5.1,mat(0xf2e3c7),i,-.045,8)}
+ for(let i=-8;i<=8;i+=4){sgTree(i,11,.85)}
+}
 const paintMat=mat(0xf4e8bd,.72),curbMat=mat(0xe8e0ca),paverMat=mat(0xb8c8b8),plazaMat=mat(0xd8d8c3),glassMat=new THREE.MeshStandardMaterial({color:0x8ed6e5,roughness:.22,metalness:.18,emissive:0x16404a,emissiveIntensity:.12});
 function slab(w,h,d,m,x,y,z,parent=detailGroup){const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);q.receiveShadow=true;q.castShadow=true;parent.add(q);return q}
 function stripe(x,z,w,d,rot=0){const q=slab(w,.018,d,paintMat,x,-.205,z);q.rotation.y=rot;return q}
