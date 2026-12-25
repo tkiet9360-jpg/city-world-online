@@ -68,6 +68,30 @@ function building(kind,x,z){
  if(kind==='tower'){box(g,.6,.55,.6,mat(0xd7b06c),0,h+.5,0)}
  return g
 }
+
+// Lõi đô thị dựng sẵn: nhiều khu phố có màu sắc và chiều cao khác nhau
+const district = [
+ ['tower',-12,-4],['home',-12,4],['shop',-8,8],['home',-16,8],
+ ['home',8,-12],['shop',12,-12],['tower',16,-8],['home',8,-8],
+ ['shop',-8,16],['home',-12,16],['tower',-16,12],['home',-8,-16],
+ ['home',4,12],['tower',8,16],['shop',12,8],['home',16,12],
+ ['home',-4,12],['shop',-16,-4],['home',16,-16],['tower',12,-16],
+ ['home',4,-12],['home',-4,-12],['shop',-16,4],['home',16,4]
+];
+for(const [kind,x,z] of district){if(!(x<-6&&z<-6&&x>-16&&z>-16))building(kind,x,z)}
+// Xe hơi có thân xe, kính, đèn và bánh xe; chạy vòng quanh các đại lộ
+const traffic=[];
+function makeCar(color,x,z,axis,speed,offset){
+ const g=new THREE.Group();const paint=mat(color,.32,.18),glass=mat(0x9dd6df,.2,.25),rubber=mat(0x20282b),lampMat=new THREE.MeshBasicMaterial({color:0xffefbd});
+ box(g,1.55,.48,2.7,paint,0,.18,0);box(g,1.28,.55,1.25,glass,0,.66,-.05);
+ for(const xx of [-.68,.68])for(const zz of [-.82,.82]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.14,12),rubber);w.rotation.z=Math.PI/2;w.position.set(xx,.22,zz);g.add(w)}
+ for(const xx of [-.48,.48]){const l=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.06),lampMat);l.position.set(xx,.48,1.36);g.add(l)}
+ g.position.set(x,.05,z);world.add(g);traffic.push({g,axis,speed,offset});
+}
+['#e45f4e','#f2c65f','#4b91a7','#e9ece5','#6d77a8','#d88b4e'].forEach((c,i)=>{makeCar(c,-15+i*5,.7,'x',.035+(i%3)*.012,i*4);makeCar(c,.7,-14+i*5,'z',.025+(i%2)*.012,i*3)});
+function pedestrian(x,z){const g=new THREE.Group();const coat=mat([0xe5a35c,0x5e8db0,0xd96e68,0x5d9b76][Math.floor(Math.random()*4)]);cyl(g,.09,.11,.42,coat,0,0,0,8);const head=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),mat(0xe9c39e));head.position.y=.58;g.add(head);g.position.set(x,.02,z);world.add(g);return g}
+const walkers=[];for(let i=0;i<16;i++){const a=pedestrian(-17+Math.random()*34,Math.random()>.5?4.5:-4.5);walkers.push({g:a,phase:Math.random()*6.28,base:a.position.x})}
+
 const occupied=new Set();const buildings=[];
 function key(x,z){return x+','+z}
 function place(kind,x,z){const cost={home:400,tower:1200,shop:900,park:250}[kind];let coins=Number(document.querySelector('#coins').dataset.value||12500);if(coins<cost){toast('Không đủ xu để xây công trình!');return}if(occupied.has(key(x,z))){toast('Ô đất này đã có công trình.');return}
@@ -84,6 +108,6 @@ document.querySelector('#day').onclick=()=>{night=!night;scene.background.set(ni
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.012:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
 document.querySelector('#modal').classList.add('show');
-let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
+let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();for(const v of traffic){const p=v.g.position;if(v.axis==='x'){p.x+=v.speed;if(p.x>19)p.x=-19}else{p.z+=v.speed;if(p.z>19)p.z=-19}}for(const w of walkers){w.phase+=.012;w.g.position.x=w.base+Math.sin(w.phase)*.65}if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 </script></body></html>
