@@ -107,7 +107,7 @@ let night=false,rain=false;const rainGroup=new THREE.Group();scene.add(rainGroup
 function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.classList.add('show');clearTimeout(window._toast);window._toast=setTimeout(()=>el.classList.remove('show'),2100)}
 document.querySelector('#rotate').onclick=()=>{camera.position.x=-camera.position.x;camera.position.z=-camera.position.z;toast('Đã xoay góc nhìn')};
 document.querySelector('#zoom').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(.86).add(controls.target);controls.update()};
-document.querySelector('#panorama').onclick=()=>{controls.target.set(0,4,-8);camera.position.set(0,145,205);controls.update();toast('Toàn cảnh đại đô thị Sài Gòn 360°')};
+document.querySelector('#panorama').onclick=()=>{controls.target.set(0,4,-8);camera.position.set(0,178,238);camera.fov=66;camera.updateProjectionMatrix();controls.update();toast('Toàn cảnh đại đô thị Sài Gòn 360°')};
 document.querySelector('#day').onclick=()=>{night=!night;skyDome.visible=!night;scene.background.set(night?0x152d48:0x8fbfca);scene.fog.color.set(night?0x152d48:0x8fbfca);sun.intensity=night?.35:3.2;scene.children.filter(o=>o.isPointLight).forEach(l=>l.intensity=night?1.5:0);document.querySelector('#day').textContent=night?'🌙':'☀️';toast(night?'Thành phố về đêm':'Thành phố ban ngày')};
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.006:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
@@ -354,37 +354,54 @@ const skylineGold=mat(0xd9b875,.34,.48);
 function skylineTower(x,z,h,r,seed=0){
  const g=new THREE.Group();saigonPanorama.add(g);g.position.set(x,0,z);
  const glass=skylineGlass[seed%skylineGlass.length],stone=skylineStone[(seed+1)%skylineStone.length];
- const sides=7+(seed%3),baseR=r*(.82+(seed%4)*.05);
- // landscaped podium and rounded/faceted main shaft
- const podium=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.34,baseR*1.48,1.4,sides),stone);podium.position.y=.7;podium.castShadow=true;g.add(podium);
- const levels=2+(seed%3),stepH=h/(levels+1);let y=1.4;
- let currentR=baseR;
+ const sides=10+(seed%3)*2,baseR=r*(.82+(seed%4)*.05);
+ // Podium with a landscaped setback, glass lobby and layered terraces.
+ const podium=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.52,baseR*1.62,1.55,sides),stone);podium.position.y=.775;podium.castShadow=true;g.add(podium);
+ const lobby=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.43,baseR*1.43,.82,sides),skylineGlass[1]);lobby.position.y=1.82;g.add(lobby);
+ const terrace=new THREE.Mesh(new THREE.CylinderGeometry(baseR*1.72,baseR*1.72,.22,sides),skylineGold);terrace.position.y=2.32;g.add(terrace);
+ const levels=3+(seed%3),stepH=h/(levels+1);let y=2.42,currentR=baseR;
+ const windowMat=new THREE.MeshStandardMaterial({color:seed%3===0?0xc4e8e8:0x9ed1df,roughness:.2,metalness:.32,emissive:0x173b48,emissiveIntensity:.12});
+ const windowGeo=new THREE.BoxGeometry(Math.max(.34,r*.22),Math.max(.55,stepH*.34),.075);
+ const windowInstances=new THREE.InstancedMesh(windowGeo,windowMat,levels*sides*3);
+ const mullionGeo=new THREE.BoxGeometry(.055,stepH*.82,.09);
+ const mullions=new THREE.InstancedMesh(mullionGeo,skylineGold,levels*sides);
+ const dummy=new THREE.Object3D();let wi=0,mi=0;
  for(let k=0;k<levels;k++){
-  const nextR=baseR*(1-k*.105);
-  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(nextR*.94,currentR,stepH,sides,1),glass);
+  const taper=1-k*.065,nextR=baseR*taper;
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(nextR*.96,currentR,stepH,sides,1),glass);
   shaft.position.y=y+stepH/2;shaft.castShadow=true;shaft.receiveShadow=true;g.add(shaft);
-  // thin floor bands catch sunlight and break up the glass surface
-  for(let q=1;q<4;q++){
-   const band=new THREE.Mesh(new THREE.CylinderGeometry(nextR*.95,currentR*(1-(q/4)*.04),.075,sides),skylineGold);
-   band.position.y=y+stepH*q/4;g.add(band);
+  // Repeated recessed window bays and slender bronze mullions give each tower a real facade rhythm.
+  for(let side=0;side<sides;side++){
+   const angle=(side+.5)*Math.PI*2/sides;
+   const rr=nextR*.965;
+   for(let row=0;row<3;row++){
+    dummy.position.set(Math.sin(angle)*rr,y+stepH*(.22+row*.27),Math.cos(angle)*rr);
+    dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();windowInstances.setMatrixAt(wi++,dummy.matrix);
+   }
+   dummy.position.set(Math.sin(angle)*rr,y+stepH*.5,Math.cos(angle)*rr);
+   dummy.rotation.set(0,angle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();mullions.setMatrixAt(mi++,dummy.matrix);
   }
-  y+=stepH;currentR=nextR*.94;
+  for(let q=1;q<5;q++){
+   const band=new THREE.Mesh(new THREE.CylinderGeometry(nextR*.975,currentR*(1-(q/5)*.035),.065,sides),skylineGold);
+   band.position.y=y+stepH*q/5;g.add(band);
+  }
+  y+=stepH;currentR=nextR*.96;
  }
- const crownH=Math.max(2,h*.12);
- const crown=new THREE.Mesh(new THREE.CylinderGeometry(baseR*.22,currentR,crownH,sides),glass);
+ windowInstances.count=wi;mullions.count=mi;g.add(windowInstances,mullions);
+ const crownH=Math.max(2,h*.13);
+ const crown=new THREE.Mesh(new THREE.CylinderGeometry(baseR*.18,currentR,crownH,sides),glass);
  crown.position.y=y+crownH/2;crown.castShadow=true;g.add(crown);
- const roof=new THREE.Mesh(new THREE.ConeGeometry(baseR*.32,Math.max(1.8,h*.075),sides),seed%2?skylineGold:stone);
- roof.position.y=y+crownH+Math.max(.9,h*.0375);g.add(roof);
- // vertical facade fins, deliberately sparse for a clean distant silhouette
- for(let a=0;a<sides;a++){
-  const angle=a*Math.PI*2/sides;
-  const fin=new THREE.Mesh(new THREE.BoxGeometry(.075,h*.78,.075),skylineGold);
-  fin.position.set(Math.cos(angle)*baseR*.88,1.4+h*.39,Math.sin(angle)*baseR*.88);
-  fin.rotation.y=-angle;g.add(fin);
+ const roof=new THREE.Mesh(new THREE.ConeGeometry(baseR*.28,Math.max(1.8,h*.065),sides),seed%2?skylineGold:stone);
+ roof.position.y=y+crownH+Math.max(.9,h*.0325);g.add(roof);
+ // Slim illuminated crown fins and a rooftop antenna complete the skyline silhouette.
+ for(let side=0;side<sides;side++){
+  const angle=side*Math.PI*2/sides;
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(.09,h*.76,.11),skylineGold);
+  fin.position.set(Math.sin(angle)*baseR*.91,2.42+h*.39,Math.cos(angle)*baseR*.91);
+  fin.rotation.y=angle;g.add(fin);
  }
- // rooftop mechanical crown
- const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,Math.max(1,h*.055),6),skylineGold);
- antenna.position.y=h+2.3;g.add(antenna);
+ const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.035,.075,Math.max(1,h*.055),8),skylineGold);
+ antenna.position.y=h+2.5;g.add(antenna);
  return g;
 }
 // Dense but varied districts form a continuous metropolitan horizon around central Saigon.
