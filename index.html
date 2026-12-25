@@ -22,6 +22,7 @@
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const mount=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bcbd1);scene.fog=new THREE.Fog(0x9bcbd1,42,95);
 const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,250);camera.position.set(24,27,30);
@@ -30,74 +31,37 @@ const controls=new OrbitControls(camera,renderer.domElement);controls.target.set
 scene.add(new THREE.HemisphereLight(0xe4faff,0x59766d,2.0));const sun=new THREE.DirectionalLight(0xfff0d3,3.2);sun.position.set(-18,32,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35;scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const grass=mat(0x83b98b),grass2=mat(0x91c38c),road=mat(0x4d6268),side=mat(0xd9d5bd),white=mat(0xf5edcf),water=mat(0x4baab7,.24,.15);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.22;ground.receiveShadow=true;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.32;ground.receiveShadow=true;scene.add(ground);
 const world=new THREE.Group();scene.add(world);
 function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y+h/2,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cyl(parent,r1,r2,h,material,x,y,z,n=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),material);o.position.set(x,y+h/2,z);o.castShadow=true;parent.add(o);return o}
-function roadStrip(x,z,w,d){box(world,w,.16,d,side,x,-.1,z);box(world,w-.42,.17,d-.42,road,x,-.085,z)}
-roadStrip(0,0,36,7);roadStrip(0,0,7,36);roadStrip(-14,-14,8,8);roadStrip(14,14,8,8);
-for(let i=-16;i<=16;i+=2){if(Math.abs(i)>4){box(world,.13,.018,.72,white,i,.012,0);box(world,.72,.018,.13,white,0,.013,i)}}
-for(let x=-16;x<=16;x+=2){box(world,.12,.018,.48,white,x,.015,0);box(world,.48,.018,.12,white,0,.015,x)}
-// canal and landscaped waterfront
-const canal=new THREE.Mesh(new THREE.BoxGeometry(10,.3,42),water);canal.position.set(25,-.18,0);canal.receiveShadow=true;world.add(canal);
-for(let z=-18;z<=18;z+=6){box(world,10,.2,.35,mat(0xe8dfbd),25,-.05,z)}
-// bridge crossing water
-box(world,13,.38,5,mat(0xd5c7a5),18,.1,0);for(let x=13;x<=23;x+=2){cyl(world,.09,.09,1,mat(0xf4e6c4),x,.38,-2.1,8);cyl(world,.09,.09,1,mat(0xf4e6c4),x,.38,2.1,8)}
-// plaza
-const plaza=mat(0xe9d9b4);box(world,9,.22,9,plaza,-11,-.08,-11);cyl(world,2.1,2.1,.24,mat(0x77c6c5),-11,.16,-11,32);cyl(world,1.45,1.45,.25,mat(0xf2d38b),-11,.4,-11,32);cyl(world,.55,.55,1.3,mat(0x8bd7d2),-11,.62,-11,24);
-for(let a=0;a<Math.PI*2;a+=Math.PI/4){const x=-11+3.8*Math.cos(a),z=-11+3.8*Math.sin(a);cyl(world,.32,.42,.5,mat(0xc78c57),x,.15,z,8);cyl(world,.23,.23,1.1,mat(0x3f815f),x,.6,z,8);cyl(world,.62,.42,.85,mat(0x398b62),x,1.45,z,8)}
-function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);world.add(g);cyl(g,.12*s,.18*s,.9*s,mat(0x805c3c),0,0,0,8);const leaves=mat(0x287a58);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(.62*s-i*.1,1),leaves);c.position.set((i%2-.5)*.18*s,.95*s+i*.42*s,0);c.castShadow=true;g.add(c)}}
-for(let i=-18;i<=18;i+=4){tree(i,-20,.9);tree(i,20,.9);if(Math.abs(i)>6){tree(-20,i,.85);tree(20,i,.85)}}
-function lamp(x,z){cyl(world,.07,.09,2.2,mat(0x53656a),x,.0,z,8);const l=new THREE.PointLight(0xffd88a,0,.0);l.position.set(x,2.2,z);scene.add(l);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color:0xffe2a2}));bulb.position.copy(l.position);world.add(bulb);return l}
-const lamps=[];for(let i=-16;i<=16;i+=8){lamps.push(lamp(i,4.5),lamp(4.5,i))}
-const windowMat=mat(0x9bd4d6,.3,.25),frame=mat(0xf4e4c4),roof=mat(0x445f68);
-function building(kind,x,z){
- const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
- const base=mat(kind==='tower'?0xe5d9c2:kind==='shop'?0xf0d8b2:0xf2e2c6);
- const trim=mat(kind==='tower'?0x547b80:kind==='shop'?0xd18c50:0x9a7054);
- if(kind==='park'){box(g,3.6,.18,3.6,mat(0x6ca76c),0,0,0);for(let i=0;i<5;i++)tree((Math.random()-.5)*2.8,(Math.random()-.5)*2.8,.65);return g}
- const floors=kind==='tower'?7:kind==='shop'?3:2;const h=floors*(kind==='tower'?1.15:1.05);const width=kind==='tower'?3.1:kind==='shop'?3.7:2.9;const depth=kind==='tower'?3.1:kind==='shop'?3.3:2.7;
- box(g,width,.28,depth,trim,0,0,0);box(g,width,h,depth,base,0,.28,0);
- for(let f=0;f<floors;f++){const yy=.48+f*(h/floors);box(g,width+.08,.1,depth+.08,trim,0,yy,0);
- for(let s of [-1,1])for(let k=-1;k<=1;k++){const wx=k*(width*.29);const wy=yy+.38;const win=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.055),windowMat);win.position.set(wx,wy, s*(depth/2+.035));g.add(win);box(g,.53,.06,.09,frame,wx,wy-.29,s*(depth/2+.04))}
- }
- // detailed shopfront / entrance
- box(g,.85,.95,.12,mat(0x416d70),0,.48,depth/2+.08);box(g,width+.2,.2,.25,kind==='shop'?mat(0xd99a4e):trim,0,h+.35,0);
- if(kind==='home'){const r=new THREE.Mesh(new THREE.ConeGeometry(width*.78,.9,4),mat(0xb7654e));r.rotation.y=Math.PI/4;r.position.set(0,h+.75,0);r.castShadow=true;g.add(r)}
- if(kind==='shop'){box(g,width+.15,.34,.18,mat(0x3f9b92),0,1.35,depth/2+.13);for(let k=-1;k<=1;k++)box(g,.08,.25,.06,frame,k*.8,1.35,depth/2+.24)}
- if(kind==='tower'){box(g,.6,.55,.6,mat(0xd7b06c),0,h+.5,0)}
- return g
-}
 
-// Lõi đô thị dựng sẵn: nhiều khu phố có màu sắc và chiều cao khác nhau
-const district = [
- ['tower',-12,-4],['home',-12,4],['shop',-8,8],['home',-16,8],
- ['home',8,-12],['shop',12,-12],['tower',16,-8],['home',8,-8],
- ['shop',-8,16],['home',-12,16],['tower',-16,12],['home',-8,-16],
- ['home',4,12],['tower',8,16],['shop',12,8],['home',16,12],
- ['home',-4,12],['shop',-16,-4],['home',16,-16],['tower',12,-16],
- ['home',4,-12],['home',-4,-12],['shop',-16,4],['home',16,4]
-];
-for(const [kind,x,z] of district){if(!(x<-6&&z<-6&&x>-16&&z>-16))building(kind,x,z)}
-// Xe hơi có thân xe, kính, đèn và bánh xe; chạy vòng quanh các đại lộ
+const loader=new GLTFLoader(),assetCache=new Map();
+const asset=path=>{if(!assetCache.has(path))assetCache.set(path,new Promise((resolve,reject)=>loader.load('./assets/models/'+path+'.glb',g=>resolve(g.scene),undefined,reject)));return assetCache.get(path)};
+async function addAsset(path,x,z,scale=1,rotation=0){const source=await asset(path);const model=source.clone(true);model.scale.setScalar(scale);model.rotation.y=rotation;const bounds=new THREE.Box3().setFromObject(model);const center=bounds.getCenter(new THREE.Vector3());model.position.set(x-center.x,-bounds.min.y,z-center.z);model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});world.add(model);return model}
+async function roadTile(x,z,rotation=0){try{await addAsset('ruas/asfalto_reta',x,z,1,rotation)}catch(e){console.warn(e)}}
+for(let n=-8;n<=8;n++){if(n!==0){roadTile(n*2,0,Math.PI/2);roadTile(0,n*2,0)}}
+addAsset('ruas/asfalto_cruzamento',0,0,1,0);
+
+const canal=new THREE.Mesh(new THREE.BoxGeometry(9,.16,42),water);canal.position.set(24,-.20,0);world.add(canal);
+addAsset('ruas/ponte',18,0,1,Math.PI/2);
+
+const district=[['tower',-12,-4],['home',-12,4],['shop',-8,8],['home',-16,8],['home',8,-12],['shop',12,-12],['tower',16,-8],['home',8,-8],['shop',-8,16],['home',-12,16],['tower',-16,12],['home',-8,-16],['home',4,12],['tower',8,16],['shop',12,8],['home',16,12],['home',-4,12],['shop',-16,-4],['home',16,-16],['tower',12,-16],['home',4,-12],['home',-4,-12],['shop',-16,4],['home',16,4]];
+const assetFor={home:'residencial/casa_simples_b',tower:'residencial/predio_alto',shop:'comercial/shopping',park:'parques/parque'};
+async function building(kind,x,z){return addAsset(assetFor[kind]||assetFor.home,x,z,kind==='shop'?1:1.65)}
+for(const [kind,x,z] of district)building(kind,x,z);
 const traffic=[];
-function makeCar(color,x,z,axis,speed,offset){
- const g=new THREE.Group();const paint=mat(color,.32,.18),glass=mat(0x9dd6df,.2,.25),rubber=mat(0x20282b),lampMat=new THREE.MeshBasicMaterial({color:0xffefbd});
- box(g,1.55,.48,2.7,paint,0,.18,0);box(g,1.28,.55,1.25,glass,0,.66,-.05);
- for(const xx of [-.68,.68])for(const zz of [-.82,.82]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.14,12),rubber);w.rotation.z=Math.PI/2;w.position.set(xx,.22,zz);g.add(w)}
- for(const xx of [-.48,.48]){const l=new THREE.Mesh(new THREE.BoxGeometry(.24,.12,.06),lampMat);l.position.set(xx,.48,1.36);g.add(l)}
- g.position.set(x,.05,z);world.add(g);traffic.push({g,axis,speed,offset});
-}
-['#e45f4e','#f2c65f','#4b91a7','#e9ece5','#6d77a8','#d88b4e'].forEach((c,i)=>{makeCar(c,-15+i*5,.7,'x',.035+(i%3)*.012,i*4);makeCar(c,.7,-14+i*5,'z',.025+(i%2)*.012,i*3)});
-function pedestrian(x,z){const g=new THREE.Group();const coat=mat([0xe5a35c,0x5e8db0,0xd96e68,0x5d9b76][Math.floor(Math.random()*4)]);cyl(g,.09,.11,.42,coat,0,0,0,8);const head=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),mat(0xe9c39e));head.position.y=.58;g.add(head);g.position.set(x,.02,z);world.add(g);return g}
-const walkers=[];for(let i=0;i<16;i++){const a=pedestrian(-17+Math.random()*34,Math.random()>.5?4.5:-4.5);walkers.push({g:a,phase:Math.random()*6.28,base:a.position.x})}
-
+async function addTraffic(path,x,z,axis,speed,rotation){try{const g=await addAsset(path,x,z,1.35,rotation);traffic.push({g,axis,speed})}catch(e){console.warn(e)}}
+for(let i=0;i<5;i++){addTraffic('veiculos/carro',-16+i*7,.1,'x',.035+i*.004,-Math.PI/2);addTraffic('veiculos/carro',.1,-16+i*7,'z',.028+i*.003,Math.PI)}
+addTraffic('veiculos/onibus',-12,-.35,'x',.018,-Math.PI/2);
+for(let i=-3;i<=3;i++){addAsset('mobiliario/semaforo',i*4,2.1,1,0);addAsset('mobiliario/poste_luz',i*6,5,1,0)}
+for(let i=-3;i<=3;i++)addAsset('vegetacao/ipe_amarelo',-20,i*5,1,0);
 const occupied=new Set();const buildings=[];
 function key(x,z){return x+','+z}
 function place(kind,x,z){const cost={home:400,tower:1200,shop:900,park:250}[kind];let coins=Number(document.querySelector('#coins').dataset.value||12500);if(coins<cost){toast('Không đủ xu để xây công trình!');return}if(occupied.has(key(x,z))){toast('Ô đất này đã có công trình.');return}
  // prevent road/plaza/water zones
  if(Math.abs(x)<4.2||Math.abs(z)<4.2||x>20||Math.abs(x)>18||Math.abs(z)>18|| (x<-6&&z<-6&&x>-16&&z>-16)){toast('Hãy chọn ô đất trống bên đường nhé!');return}
- buildings.push(building(kind,x,z));occupied.add(key(x,z));coins-=cost;document.querySelector('#coins').dataset.value=coins;document.querySelector('#coins').textContent=coins.toLocaleString('en-US');let p=Number(document.querySelector('#people').dataset.value||1240);if(kind!=='park')p+=kind==='tower'?85:kind==='shop'?24:12;document.querySelector('#people').dataset.value=p;document.querySelector('#people').textContent=p.toLocaleString('en-US');toast('Đã xây '+({home:'nhà phố',tower:'chung cư',shop:'trung tâm thương mại',park:'công viên'}[kind])+' thành công!')}
+ building(kind,x,z);occupied.add(key(x,z));coins-=cost;document.querySelector('#coins').dataset.value=coins;document.querySelector('#coins').textContent=coins.toLocaleString('en-US');let p=Number(document.querySelector('#people').dataset.value||1240);if(kind!=='park')p+=kind==='tower'?85:kind==='shop'?24:12;document.querySelector('#people').dataset.value=p;document.querySelector('#people').textContent=p.toLocaleString('en-US');toast('Đã xây '+({home:'nhà phố',tower:'chung cư',shop:'trung tâm thương mại',park:'công viên'}[kind])+' thành công!')}
 let selected='home';document.querySelectorAll('.build').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.build').forEach(v=>v.classList.remove('active'));b.classList.add('active');selected=b.dataset.kind;document.querySelector('#mode').textContent=b.textContent.trim().split('\n')[0]}));
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('pointerup',e=>{if(Math.abs(e.clientX-downX)>8||Math.abs(e.clientY-downY)>8)return;pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(ground);if(hit.length){const p=hit[0].point;const x=Math.round(p.x/4)*4,z=Math.round(p.z/4)*4;place(selected,x,z)}});let downX=0,downY=0;renderer.domElement.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY});
 let night=false,rain=false;const rainGroup=new THREE.Group();scene.add(rainGroup);const drops=new THREE.BufferGeometry();const dropCount=500;const positions=new Float32Array(dropCount*3);for(let i=0;i<dropCount;i++){positions[i*3]=(Math.random()-.5)*55;positions[i*3+1]=Math.random()*25;positions[i*3+2]=(Math.random()-.5)*55}drops.setAttribute('position',new THREE.BufferAttribute(positions,3));const rainPoints=new THREE.Points(drops,new THREE.PointsMaterial({color:0xd9f6ff,size:.09,transparent:true,opacity:.75}));rainGroup.add(rainPoints);rainGroup.visible=false;
@@ -108,6 +72,6 @@ document.querySelector('#day').onclick=()=>{night=!night;scene.background.set(ni
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.012:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
 document.querySelector('#modal').classList.add('show');
-let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();for(const v of traffic){const p=v.g.position;if(v.axis==='x'){p.x+=v.speed;if(p.x>19)p.x=-19}else{p.z+=v.speed;if(p.z>19)p.z=-19}}for(const w of walkers){w.phase+=.012;w.g.position.x=w.base+Math.sin(w.phase)*.65}if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
+let t=0;function animate(){requestAnimationFrame(animate);t+=.01;controls.update();for(const v of traffic){if(v.axis==='x'){v.g.position.x+=v.speed;if(v.g.position.x>19)v.g.position.x=-19}else{v.g.position.z+=v.speed;if(v.g.position.z>19)v.g.position.z=-19}}if(rain){const a=drops.attributes.position;for(let i=0;i<dropCount;i++){a.array[i*3+1]-=.32;if(a.array[i*3+1]<0)a.array[i*3+1]=24}a.needsUpdate=true}renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7))});
 </script></body></html>
