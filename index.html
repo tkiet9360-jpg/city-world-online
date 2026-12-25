@@ -210,6 +210,65 @@ function sgTree(x,z,scale=1){const g=new THREE.Group();saigon.add(g);sgCylinder(
   sgBox(g,.62,.25,.62,sgBlue,x,3.48,z-.05);
  }
 }
+// BA SON BRIDGE — signature single leaning dragon-arch pylon and asymmetric cable stays
+{
+ const g=new THREE.Group();saigon.add(g);
+ const bx=-17,bz=-4;
+ const bDeck=mat(0x39464b),bConcrete=mat(0xb9c4c1),bRail=mat(0xe9e3d4);
+ const cableMat=new THREE.MeshStandardMaterial({color:0xe9d6a4,metalness:.68,roughness:.28,emissive:0x5b421d,emissiveIntensity:.22});
+ const ledMat=new THREE.MeshStandardMaterial({color:0xffc96b,emissive:0xff9e31,emissiveIntensity:1.8});
+ // Six-lane elevated deck, separate from the Saigon Bridge crossing
+ sgBox(g,6.2,.5,25,bDeck,bx,2.6,bz);
+ sgBox(g,6.55,.2,25.3,bConcrete,bx,2.94,bz);
+ for(const side of [-1,1]){
+  sgBox(g,.16,.72,25,bRail,bx+side*3.08,3.08,bz);
+  for(let z=-15;z<=7;z+=3){
+   sgBox(g,.08,.65,.09,ledMat,bx+side*3.12,3.2,z);
+  }
+ }
+ // Tall, distinctive pylon leaning toward Thu Thiem
+ const mast=new THREE.Mesh(new THREE.BoxGeometry(1.25,17,1.55),bConcrete);
+ mast.position.set(bx,11.2,bz-1.3);mast.rotation.x=-.20;mast.rotation.z=-.10;
+ mast.castShadow=true;g.add(mast);
+ // Dragon-head inspired curved crown / arch at the top
+ const archCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(bx-.55,18.8,bz-2.9),
+  new THREE.Vector3(bx-.35,20.4,bz-2.4),
+  new THREE.Vector3(bx+.15,21.1,bz-1.3),
+  new THREE.Vector3(bx+.8,20.4,bz-.35)
+ ]);
+ const arch=new THREE.Mesh(new THREE.TubeGeometry(archCurve,28,.24,10,false),bConcrete);arch.castShadow=true;g.add(arch);
+ // Cable stays fan from the single pylon to both sides of the deck
+ const top=new THREE.Vector3(bx,18.5,bz-2.3);
+ function stay(a,b){
+  const delta=new THREE.Vector3().subVectors(b,a),length=delta.length();
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,length,6),cableMat);
+  mesh.position.copy(a).add(b).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  mesh.castShadow=true;g.add(mesh);
+  const light=new THREE.Mesh(new THREE.SphereGeometry(.085,8,8),ledMat);light.position.copy(b);g.add(light);
+ }
+ for(let i=0;i<8;i++){
+  const z1=bz-12+i*1.55,z2=bz+1+i*1.5;
+  stay(top,new THREE.Vector3(bx-2.65,3.2,z1));
+  stay(top,new THREE.Vector3(bx+2.65,3.2,z2));
+ }
+ // Massive river pier and approach transitions
+ sgBox(g,1.3,2.7,1.5,bConcrete,bx,0.05,bz);
+ sgBox(g,2.3,.38,2,bConcrete,bx,2.3,bz);
+ sgBox(g,7,.35,4,bConcrete,bx,2.35,bz-16);
+ sgBox(g,7,.35,4,bConcrete,bx,2.35,bz+16);
+ // Architectural lighting along the pylon
+ for(let y=5;y<=18;y+=2.2){
+  const glow=new THREE.Mesh(new THREE.SphereGeometry(.14,8,8),ledMat);
+  glow.position.set(bx-.72,y,bz-1.3-y*.08);g.add(glow);
+ }
+ // Cars crossing the bridge
+ for(const [x,z,c] of [[bx-1.3,-10,0xf0eee7],[bx+1.2,-5,0x3286a2],[bx-.8,1,0xd45b42],[bx+1.1,6,0xf0eee7]]){
+  sgBox(g,.76,.38,1.35,mat(c),x,3.12,z);
+  sgBox(g,.64,.24,.68,sgBlue,x,3.48,z-.04);
+ }
+}
 // Nguyen Hue boulevard: patterned paving, palms and a civic square
 {
  sgBox(saigon,22,.12,5.5,mat(0xd9c6a2),0,-.12,8);
