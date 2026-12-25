@@ -48,17 +48,17 @@ addAsset('ruas/ponte',24,0,1,Math.PI/2);
 
 const occupied=new Set();const buildings=[];const placed=[];let demolishMode=false;
 const plotMeshes=new Map();
-const plotFreeMat=new THREE.MeshBasicMaterial({color:0xd9efb0,transparent:true,opacity:.19,side:THREE.DoubleSide,depthWrite:false});
-const plotUsedMat=new THREE.MeshBasicMaterial({color:0xe8b96b,transparent:true,opacity:.26,side:THREE.DoubleSide,depthWrite:false});
-const plotLineMat=new THREE.LineBasicMaterial({color:0xf4f0d7,transparent:true,opacity:.82});
+const plotFreeMat=new THREE.MeshBasicMaterial({color:0xb9e77d,transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false});
+const plotUsedMat=new THREE.MeshBasicMaterial({color:0xf2bd59,transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false});
+const plotLineMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1});
 function plotKey(x,z){return x+','+z}
 function refreshPlot(x,z,used=false){const p=plotMeshes.get(plotKey(x,z));if(p)p.material=used?plotUsedMat:plotFreeMat}
 function makeLandGrid(){
  const tileGeo=new THREE.PlaneGeometry(3.82,3.82);
  for(let x=-16;x<=16;x+=4)for(let z=-16;z<=16;z+=4){
   if(Math.abs(x)<4.1||Math.abs(z)<4.1||(x<-6&&z<-6&&x>-16&&z>-16))continue;
-  const tile=new THREE.Mesh(tileGeo,plotFreeMat);tile.rotation.x=-Math.PI/2;tile.position.set(x,-.292,z);tile.renderOrder=2;world.add(tile);plotMeshes.set(plotKey(x,z),tile);
-  const border=new THREE.LineSegments(new THREE.EdgesGeometry(tileGeo),plotLineMat);border.rotation.x=-Math.PI/2;border.position.copy(tile.position);border.position.y+=.006;border.renderOrder=3;world.add(border);
+  const tile=new THREE.Mesh(tileGeo,plotFreeMat);tile.rotation.x=-Math.PI/2;tile.position.set(x,-.265,z);tile.renderOrder=4;world.add(tile);plotMeshes.set(plotKey(x,z),tile);
+  const border=new THREE.LineSegments(new THREE.EdgesGeometry(tileGeo),plotLineMat);border.rotation.x=-Math.PI/2;border.position.copy(tile.position);border.position.y+=.012;border.renderOrder=5;world.add(border);
  }
 }
 makeLandGrid();
