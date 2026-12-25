@@ -108,7 +108,7 @@ function toast(t){const el=document.querySelector('#toast');el.textContent=t;el.
 document.querySelector('#rotate').onclick=()=>{camera.position.x=-camera.position.x;camera.position.z=-camera.position.z;toast('Đã xoay góc nhìn')};
 document.querySelector('#zoom').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(.86).add(controls.target);controls.update()};
 document.querySelector('#panorama').onclick=()=>{controls.target.set(0,3,-7);camera.position.set(0,43,57);controls.update();toast('Toàn cảnh Sài Gòn')};
-document.querySelector('#day').onclick=()=>{night=!night;scene.background.set(night?0x152d48:0x8fbfca);scene.fog.color.set(night?0x152d48:0x8fbfca);sun.intensity=night?.35:3.2;scene.children.filter(o=>o.isPointLight).forEach(l=>l.intensity=night?1.5:0);document.querySelector('#day').textContent=night?'🌙':'☀️';toast(night?'Thành phố về đêm':'Thành phố ban ngày')};
+document.querySelector('#day').onclick=()=>{night=!night;skyDome.visible=!night;scene.background.set(night?0x152d48:0x8fbfca);scene.fog.color.set(night?0x152d48:0x8fbfca);sun.intensity=night?.35:3.2;scene.children.filter(o=>o.isPointLight).forEach(l=>l.intensity=night?1.5:0);document.querySelector('#day').textContent=night?'🌙':'☀️';toast(night?'Thành phố về đêm':'Thành phố ban ngày')};
 document.querySelector('#weather').onclick=()=>{rain=!rain;rainGroup.visible=rain;scene.fog.density=rain?.006:0;toast(rain?'Đang có mưa nhẹ':'Trời đã quang')};
 document.querySelector('#help').onclick=()=>document.querySelector('#modal').classList.add('show');document.querySelector('#close').onclick=()=>document.querySelector('#modal').classList.remove('show');
 document.querySelector('#modal').classList.add('show');
