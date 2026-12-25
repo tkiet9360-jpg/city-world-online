@@ -396,19 +396,24 @@ const skylineRows=[
 ];
 skylineRows.forEach(([x,z,r,h],i)=>skylineTower(x,z,h,r,i));
 // A finer belt of low-rise Saigon neighbourhoods links the landmark core to the skyline.
+const lowBaseGeo=new THREE.CylinderGeometry(1,1,.65,6),lowBodyGeo=new THREE.CylinderGeometry(.86,1,1,6),lowRoofGeo=new THREE.ConeGeometry(.92,1.2,6);
+const lowBaseInstances=new THREE.InstancedMesh(lowBaseGeo,skylineStone[0],75);
+const lowBodyInstances=new THREE.InstancedMesh(lowBodyGeo,skylineGlass[0],75);
+const lowRoofInstances=new THREE.InstancedMesh(lowRoofGeo,skylineGold,75);
+const dummy=new THREE.Object3D();let lowCount=0;
 for(let row=0;row<5;row++){
  for(let col=0;col<15;col++){
-  const x=-72+col*10+(row%2)*3;
-  const z=-58+row*13;
+  const x=-72+col*10+(row%2)*3,z=-58+row*13;
   if(Math.abs(x)<27&&Math.abs(z)<25)continue;
-  const seed=(row*17+col*7)%9;
-  const h=5+(seed%4)*1.6,r=2.2+(seed%3)*.45;
-  const g=new THREE.Group();saigonPanorama.add(g);g.position.set(x,0,z);
-  const base=new THREE.Mesh(new THREE.CylinderGeometry(r*1.18,r*1.35,.65,6),skylineStone[seed%3]);base.position.y=.325;g.add(base);
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(r*.86,r,h,6),skylineGlass[seed%4]);body.position.y=.65+h/2;body.castShadow=true;g.add(body);
-  const roof=new THREE.Mesh(new THREE.ConeGeometry(r*.92,1.2,6),seed%2?skylineStone[1]:skylineGold);roof.position.y=.65+h+.6;g.add(roof);
+  const seed=(row*17+col*7)%9,h=5+(seed%4)*1.6,r=2.2+(seed%3)*.45;
+  dummy.position.set(x,.325,z);dummy.scale.set(r*1.18,1,r*1.35);dummy.updateMatrix();lowBaseInstances.setMatrixAt(lowCount,dummy.matrix);
+  dummy.position.set(x,.65+h/2,z);dummy.scale.set(r,h,r);dummy.updateMatrix();lowBodyInstances.setMatrixAt(lowCount,dummy.matrix);
+  dummy.position.set(x,.65+h+.6,z);dummy.scale.set(r,1,r);dummy.updateMatrix();lowRoofInstances.setMatrixAt(lowCount,dummy.matrix);
+  lowCount++;
  }
 }
+lowBaseInstances.count=lowCount;lowBodyInstances.count=lowCount;lowRoofInstances.count=lowCount;
+saigonPanorama.add(lowBaseInstances,lowBodyInstances,lowRoofInstances);
 // A wide, gently bending Saigon River ribbon on the far side of the historic centre.
 {
  const path=[[-112,-43],[-88,-48],[-62,-44],[-37,-37],[-12,-39],[14,-46],[40,-48],[66,-42],[92,-34],[116,-37]];
@@ -439,12 +444,17 @@ for(let row=0;row<5;row++){
 }
 // distant tree belts soften the transition from the city to the horizon
 const distantTreeMat=[mat(0x477e58,.95),mat(0x5c9561,.96),mat(0x739f69,.96)];
-for(let i=0;i<95;i++){
+const treeTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.12,.2,1.5,6),mat(0x795b40),48);
+const treeCrowns=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.15,1),distantTreeMat[1],48);
+const treeDummy=new THREE.Object3D();let treeCount=0;
+for(let i=0;i<48;i++){
  const x=-92+(i*37)%184,z=-72+(i*23)%142;
  if(Math.abs(x)<28&&Math.abs(z)<22)continue;
- const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,1.5,6),mat(0x795b40));trunk.position.set(x,.75,z);saigonPanorama.add(trunk);
- const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15+(i%3)*.22,1),distantTreeMat[i%3]);crown.position.set(x,2.05+(i%3)*.2,z);crown.scale.set(1,1.15,.92);saigonPanorama.add(crown);
+ treeDummy.position.set(x,.75,z);treeDummy.updateMatrix();treeTrunks.setMatrixAt(treeCount,treeDummy.matrix);
+ treeDummy.position.set(x,2.05+(i%3)*.2,z);treeDummy.scale.set(1,1.15,.92);treeDummy.updateMatrix();treeCrowns.setMatrixAt(treeCount,treeDummy.matrix);
+ treeCount++;
 }
+treeTrunks.count=treeCount;treeCrowns.count=treeCount;saigonPanorama.add(treeTrunks,treeCrowns);
 
 // Warm evening window glow on street fixtures
 const lampGlow=new THREE.PointLight(0xffd79a,0,18,2);lampGlow.position.set(0,7,0);scene.add(lampGlow);
